@@ -1,5 +1,11 @@
 # AeroClock — 1.0.0-rc.1 w przygotowaniu
 
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+Repozytorium: https://github.com/Franek2009/AeroClock
+
+![Zegar AeroClock](screenshots/visual-b/win7.png)
+
 Natywny zegar C++20 i Qt 6 Widgets z zapisami BIN, DEC, HEX, OCT i BCD, strefami, stoperem, minutnikiem, konwerterem dużych liczb oraz sześcioma motywami. Projekt nie używa WebEngine. Niezależną Web Edition v0.4.0 można uruchomić, otwierając oryginalny `aero_clock_v0.4.0.html` w przeglądarce.
 
 ## Budowanie i testy
@@ -29,4 +35,4 @@ Stoper i minutnik korzystają z zegara monotonicznego Qt, a nie zegara ścienneg
 
 ## Status wydania
 
-Licencja projektu nie została jeszcze wybrana. Weryfikacja Windows, GitHub Actions i ręczny odbiór platformowy pozostają otwarte. Przed publikacją przejdź [checklistę wydania](RELEASE_CHECKLIST.md) i [testy odbiorcze](ACCEPTANCE.md). Różnice wyglądu względem Web Edition są świadome; zrzuty porównawcze znajdują się w `screenshots/visual-b/`.
+Własny kod i zasoby projektu są udostępnione na licencji [MIT](LICENSE). Qt oraz pozostałe zależności mają odrębne licencje — zobacz [informacje o dystrybucji](packaging/DISTRIBUTION.md). Weryfikacja Windows, GitHub Actions i ręczny odbiór platformowy pozostają otwarte. Przed publikacją przejdź [checklistę wydania](RELEASE_CHECKLIST.md) i [testy odbiorcze](ACCEPTANCE.md). Różnice wyglądu względem Web Edition są świadome; zrzuty porównawcze znajdują się w `screenshots/visual-b/`.

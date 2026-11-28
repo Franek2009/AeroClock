@@ -4,6 +4,8 @@ pkgver=1.0.0rc1
 pkgrel=1
 pkgdesc='Native multi-base clock and time tools'
 arch=('x86_64')
+url='https://github.com/Franek2009/AeroClock'
+license=('MIT')
 depends=('qt6-base' 'qt6-multimedia')
 makedepends=('cmake' 'python')
 source=()
@@ -13,4 +15,4 @@ build() {
   cmake --build build
 }
 check() { ctest --test-dir build --output-on-failure; }
-package() { DESTDIR="$pkgdir" cmake --install build; }
+package() { DESTDIR="$pkgdir" cmake --install build; install -Dm644 "$startdir/../LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"; }
