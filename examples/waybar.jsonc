@@ -1,0 +1,7 @@
+{
+  "custom/aeroclock": {
+    "exec": "aeroclock --json --mode DEC --zone Europe/Warsaw",
+    "return-type": "json",
+    "interval": 1
+  }
+}

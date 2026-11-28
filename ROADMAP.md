@@ -18,3 +18,7 @@ Widoki narzędzi, ustawienia i motywy są zaimplementowane. Etap B został zamkn
 - A — Correctness & Testing: **ukończony**. Testy obejmują referencyjne konwersje Python `int`, izolowane ustawienia, zegar, modele i widoki. Jednokrotne wyzwolenie i zatrzymanie alarmu oraz zmiana zegara ściennego są testowane przez wstrzykiwane zależności okna.
 - B — Visual Polish: **zamknięty** w uzgodnionym zakresie. Wykonano skalowanie cyfr, style, porównania i podstawową kontrolę interakcji; dalsze różnice względem HTML nie blokują odbioru.
 - C — Acceptance Testing: oczekuje.
+
+## v0.8–0.9 — w toku
+
+Dodano podstawowy zasobnik, opcję minimalizowania, warunkowe always-on-top, geometrię, pełnoekranowy zegar oraz CLI JSON/tekst. Instalacja CMake, przykłady i CI są przygotowane do weryfikacji. Pozostają: kompletne testy autostartu i pozostałych ustawień integracji i braku zasobnika, weryfikacja Wayland i Windows, ukończenie PKGBUILD, wybór licencji i przegląd licencji zależności. Alarm i zachowanie podczas uśpienia nadal wymagają ręcznego potwierdzenia. Nie jest to jeszcze wydanie gotowe do publikacji.

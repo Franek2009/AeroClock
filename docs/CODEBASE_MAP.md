@@ -9,3 +9,5 @@
 - `tests/converter_driver.cpp`, `tests/converter_reference.py` — porównanie konwertera z Python `int`.
 - `tests/window_tests.cpp` — izolowane ustawienia i testy integracyjne okna offscreen.
 - `src/clockdisplay.*` — skalowanie tekstu zegara według metryk i rozmiaru panelu.
+- `src/cli.*` — analiza parametrów i format wyjścia CLI/Waybar bez GUI.
+- `packaging/`, `examples/`, `.github/workflows/` — instalacja, przykłady i CI.

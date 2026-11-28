@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=AeroClock
+Comment=Multi-base clock and time tools
+Exec=aeroclock
+Icon=aeroclock
+Terminal=false
+Categories=Utility;Clock;

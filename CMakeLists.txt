@@ -31,3 +31,7 @@ set_tests_properties(visual_scale_150 PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=of
 add_test(NAME visual_scale_200 COMMAND window_tests scalingMatrix themeDuringMeasurement)
 set_tests_properties(visual_scale_200 PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QPA_PLATFORMTHEME=;QT_QPA_PLATFORMTHEME_QT6=;QT_SCALE_FACTOR=2")
 add_test(NAME cli_tests COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/cli_tests.py $<TARGET_FILE:aeroclock>)
+include(GNUInstallDirs)
+install(TARGETS aeroclock RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES packaging/aeroclock.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+install(FILES packaging/aeroclock.svg DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps)

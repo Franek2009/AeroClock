@@ -40,3 +40,9 @@ Zegar używa metryk czcionki i rozmiaru panelu do dopasowania cyfr. Testy offscr
 Etap B nie jest jeszcze gotowy do odbioru: brak pełnej weryfikacji stanów interakcji, obcinania kontrolek i długich wyników konwertera. Pozostają różnice względem Web Edition, m.in. brak pełnego efektu szkła, poświaty i linii CRT, charakterystycznych dekoracji okna oraz identycznego układu narzędzi. Zrzuty offscreen nie potwierdzają jakości renderowania na rzeczywistym ekranie HiDPI.
 
 Aktualizacja audytu: wyniki konwertera są prezentowane w przewijanym polu tylko do odczytu, aby długie liczby pozostawały dostępne. Plansze `screenshots/visual-b/audit-themes.png` i `audit-views.png` zestawiają wcześniejsze zrzuty; widok konwertera na planszy przedstawia aktualną wersję. Testy okna offscreen używają zastępczego backendu alarmu i nie wymagają urządzenia audio; działanie rzeczywistego odtwarzania pozostaje do weryfikacji w etapie C.
+
+## CLI i integracja
+
+`./build/aeroclock --print --mode HEX --zone UTC` wypisuje czas bez inicjalizacji GUI. `--json` zwraca pojedynczy obiekt Waybara (`text`, `tooltip`, `class`); przykłady są w `examples/`. Parametry GUI: `--mode BIN|DEC|HEX|OCT|BCD`, `--theme win7|vista|xp|classic|crt|frutiger`, `--zone <IANA|local>`, `--view clock|stopwatch|timer|converter`. Uruchom `--help` po skrótową pomoc. Parametry są tymczasowe i same nie zapisują ustawień.
+
+Instalacja i ograniczenia pakowania: [packaging/DISTRIBUTION.md](packaging/DISTRIBUTION.md). Zasobnik zależy od hosta pulpitu. Zawsze na wierzchu jest wyłączone w Waylandzie, gdzie decyzję o warstwach podejmuje kompozytor. Tryb pełnoekranowego zegara nie jest wygaszaczem systemowym ani blokadą ekranu. Autostart jest domyślnie wyłączony; opcja w menu zmienia wyłącznie autostart bieżącego użytkownika.
