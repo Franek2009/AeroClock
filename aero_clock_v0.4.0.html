@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2a6ea8">
+<title>Multi-base Clock — Aero Edition v0.4.0</title>
+<style>
+  :root { color-scheme: light; --ink: #16334e; --blue: #2b78ba; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    color: var(--ink);
+    background: #5aa4d5;
+  }
+  .desktop {
+    min-height: 100vh;
+    padding: clamp(18px, 5vw, 62px) 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    background:
+      radial-gradient(ellipse at 72% 13%, rgba(255,255,255,.9) 0%, rgba(232,249,255,.35) 22%, transparent 48%),
+      radial-gradient(ellipse at 12% 87%, #a7e3be 0%, rgba(85,194,193,.5) 24%, transparent 55%),
+      linear-gradient(129deg, #1a60a0 0%, #318ed0 30%, #78c6e7 61%, #a2d6a5 100%);
+  }
+  .desktop:before, .desktop:after {
+    content: ""; position: absolute; pointer-events: none; z-index: -1;
+    width: 125vw; height: 58vh; left: -16vw; bottom: -29vh;
+    transform: rotate(-13deg); border-radius: 50%;
+    background: linear-gradient(5deg, rgba(26,121,140,.65), rgba(147,242,220,.5) 50%, rgba(255,255,255,.24) 53%, transparent 58%);
+  }
+  .desktop:after { bottom: -40vh; left: 8vw; transform: rotate(16deg); opacity: .68; }
+  .window {
+    width: min(880px, 100%);
+    border: 1px solid rgba(27,72,119,.76);
+    border-radius: 13px;
+    padding: 7px;
+    background: linear-gradient(140deg, rgba(231,247,255,.83), rgba(87,160,206,.62) 35%, rgba(212,235,252,.77) 70%, rgba(94,158,197,.62));
+    box-shadow: 0 22px 64px rgba(0,35,74,.42), 0 2px 9px rgba(0,31,66,.24), inset 0 1px 0 rgba(255,255,255,.95), inset 0 0 0 1px rgba(241,252,255,.38);
+    backdrop-filter: blur(18px) saturate(1.5);
+    -webkit-backdrop-filter: blur(18px) saturate(1.5);
+    transition: width .25s ease;
+  }
+  .window.maximized { width: min(1120px,100%); }
+  .titlebar {
+    height: 37px; display: flex; align-items: flex-start; justify-content: space-between;
+    padding: 2px 0 0 12px; gap: 12px;
+    text-shadow: 0 1px rgba(255,255,255,.8);
+    user-select: none;
+  }
+  .app-title { display: flex; gap: 9px; align-items: center; height: 28px; min-width: 0; font-size: 13px; font-weight: 650; color: #163b5b; }
+  .orb {
+    width: 19px; height: 19px; display: inline-block; border: 1px solid rgba(27,99,165,.66); border-radius: 50%;
+    background: radial-gradient(circle at 35% 24%, #fff 0%, #d1ffff 14%, #5bceee 35%, #2086ca 61%, #175497 92%);
+    box-shadow: 0 1px 2px #fff, inset 0 -2px 4px rgba(4,41,96,.35);
+  }
+  .window-buttons { display: flex; margin-top: -3px; margin-right: 5px; height: 24px; overflow: hidden; border: 1px solid rgba(38,77,116,.65); border-top: 0; border-radius: 0 0 6px 6px; box-shadow: 0 1px rgba(255,255,255,.7), inset 0 1px rgba(255,255,255,.7); }
+  .window-buttons button {
+    display: grid; place-items: center; width: 34px; height: 23px; border: 0; border-right: 1px solid rgba(35,78,116,.6);
+    color: #153654; font-size: 15px; line-height: 1; cursor: pointer;
+    background: linear-gradient(#e5f5ff, #9ac2e4 49%, #71a6d1 52%, #b7d7f0); text-shadow: 0 1px rgba(255,255,255,.85);
+  }
+  .window-buttons button:hover { filter: brightness(1.13); }
+  .window-buttons button:focus-visible, .reopen:focus-visible, input:focus-visible { outline: 2px solid #145fab; outline-offset: 2px; }
+  .window-buttons button:last-child { border-right: 0; width: 47px; color: #fff; text-shadow: 0 1px 2px #662b31; background: linear-gradient(#e8a9a1,#d96c63 48%,#bd3936 52%,#e77965); }
+  .content {
+    border: 1px solid rgba(89,135,176,.86); border-radius: 4px;
+    background: linear-gradient(180deg, rgba(255,255,255,.96), rgba(225,240,250,.94) 56%, rgba(210,229,244,.96));
+    box-shadow: inset 0 1px rgba(255,255,255,.93), 0 1px 2px rgba(15,65,109,.3);
+    overflow: hidden;
+  }
+  .inner { padding: clamp(16px,3vw,32px); }
+  .screen {
+    position: relative; isolation: isolate; padding: clamp(34px,6vw,65px) 8px;
+    border-radius: 12px; border: 1px solid #276293;
+    background: linear-gradient(165deg,#1b527b 0%,#0c2b4b 53%,#12385d 100%);
+    box-shadow: 0 9px 19px rgba(37,80,118,.27), 0 2px 0 #fff, inset 0 2px 2px rgba(0,0,0,.4), inset 0 0 0 2px rgba(208,237,255,.16);
+    overflow: hidden;
+  }
+  .screen:before { content: ""; position: absolute; inset: 0 0 auto; height: 49%; border-radius: 11px 11px 48% 48% / 11px 11px 28px 28px; background: linear-gradient(180deg,rgba(255,255,255,.19),rgba(255,255,255,.018)); z-index: -1; pointer-events: none; }
+  .time { display: flex; align-items: center; justify-content: center; gap: clamp(3px,.6vw,8px); color: #eefaff; font: 750 clamp(17px,6.5vw,64px)/1.2 Consolas,"Courier New",monospace; text-shadow: 0 0 16px rgba(119,209,255,.38), 0 1px #1b4f7f; font-variant-numeric: tabular-nums; white-space: nowrap; letter-spacing: -.012em; }
+  .time .min { color: #d1faff; } .time .sec { color: #bde9ff; } .time .separator { color: #5faedc; margin-inline: 0; }
+  .reopen { border: 1px solid #477aa2; border-radius: 7px; padding: 11px 19px; font: 600 14px "Segoe UI",Tahoma,sans-serif; color: #1d4768; background: linear-gradient(#fff,#b8dbf3); box-shadow: 0 8px 22px #17477444; cursor: pointer; }
+  .desktop.closed .window { display: none; } .desktop:not(.closed) .reopen { display: none; }
+  .window.minimized .content { display: none; }
+  @media (max-width: 620px) {
+    .desktop { padding: 16px 8px; }
+    .window { padding: 5px; }
+    .inner { padding: 14px 9px; }
+    .screen { padding: 35px 3px; }
+    .time { font-size: clamp(16px,6.3vw,40px); gap: 1px; letter-spacing: -.025em; }
+  }
+  @media (max-width: 360px) { .time { font-size: 6.15vw; } .inner { padding: 11px 6px; } }
+  @media (prefers-reduced-motion: reduce) { *, *:before, *:after { transition: none !important; } }
+  [hidden] { display: none !important; }
+  .app-title { border:0; background:none; padding:0; cursor:pointer; font-family:inherit; }
+  .app-title:hover { text-decoration:underline; }
+  .app-title:focus-visible, .menu button:focus-visible { outline:2px solid #145fab; outline-offset:1px; }
+  .time { display:block; text-align:center; font-size: clamp(12px,6.5vw,64px); }
+  .screen { container-type:inline-size; }
+  .time { font-size: min(96px, calc(100cqw / var(--fit,12))); }
+  .window.maximized { width:100%; }
+  .menu { position:fixed; z-index:20; width: min(258px, calc(100vw - 16px)); max-height:calc(100dvh - 16px); overflow:auto; padding:3px; border:1px solid #8b9eae; background:linear-gradient(90deg,#e9edf0 0 29px,#fff 29px 30px,#f6f7f8 30px); box-shadow:3px 5px 13px #122e4b55; color:#172d40; font-size:13px; }
+  .menu h2 { font-size:11px; color:#536b7d; margin:9px 10px 5px 36px; font-weight:normal; }
+  .menu button { width:100%; display:grid; grid-template-columns:24px 1fr auto; align-items:center; gap:7px; padding:7px 8px 7px 4px; background:transparent; color:inherit; border:1px solid transparent; text-align:left; font:inherit; cursor:pointer; border-radius:3px; }
+  .menu button:hover, .menu button:focus-visible { border-color:#9fc6e5; background:linear-gradient(#f2faff,#d2e8fa); }
+  .menu .mark { text-align:center; color:#276498; font-size:15px; }
+  .menu .code { color:#55748d; font-size:11px; }
+  .menu hr { margin:4px 4px 4px 31px; border:0; border-top:1px solid #c7cdd3; }
+  .menu .version { padding:4px 9px 5px 36px; color:#71808e; font-size:11px; }
+
+  /* Theme engine: all themes use the same accessible clock and controls. */
+  :root { --custom-accent: #d7f4ff; }
+  .time.custom-color, .time.custom-color .min, .time.custom-color .sec { color:var(--custom-accent); }
+  .time.custom-color .separator { color:var(--custom-accent); opacity:.65; }
+  .menu .color-row { display:flex; align-items:center; gap:9px; padding:7px 8px 7px 36px; }
+  .menu .color-row input { margin-left:auto; width:35px; height:26px; padding:2px; border:1px solid #8796a2; background:#fff; cursor:pointer; }
+  .menu .version { white-space:nowrap; }
+  .menu button { min-height:32px; }
+  .menu { overscroll-behavior:contain; }
+  /* Vista: darker glass and green-blue light. */
+  body[data-theme="vista"] .desktop {background:radial-gradient(ellipse at 68% 7%,#b4e8d6 0%,transparent 44%),radial-gradient(ellipse at 12% 90%,#73bd3d 0%,transparent 45%),linear-gradient(135deg,#102c48,#1d6571 45%,#376c4a 100%);}
+  body[data-theme="vista"] .desktop:before {background:linear-gradient(5deg,#4c9a4f99,#b1f8a688 50%,#fff5 53%,transparent 58%);}
+  body[data-theme="vista"] .window {border-color:#263e49;border-radius:10px;background:linear-gradient(145deg,#e6f4f3bc,#294950c4 42%,#9fb5b8b8 75%,#1e404abb);box-shadow:0 20px 55px #041e2aaa,inset 0 1px #fff,inset 0 0 0 1px #c4e7e855;}
+  body[data-theme="vista"] .content {background:linear-gradient(#f7faf9,#ccdcd9);border-color:#425c62;}
+  body[data-theme="vista"] .screen {background:linear-gradient(155deg,#254347,#101e29 55%,#143635);border-color:#345d5d;}
+  body[data-theme="vista"] .app-title {color:#14282c;}
+  body[data-theme="vista"] .time:not(.custom-color), body[data-theme="vista"] .time:not(.custom-color) .min, body[data-theme="vista"] .time:not(.custom-color) .sec {color:#e4ffdc;}
+  body[data-theme="vista"] .time .separator {color:#82b5a8;}
+  body[data-theme="vista"] .window-buttons button:not(:last-child) {background:linear-gradient(#d8e6e5,#8caaa9 49%,#547779 51%,#a0c1ba);}
+  /* XP Luna: saturated blue title bar, olive grass, cream surface. */
+  body[data-theme="xp"] .desktop {background:radial-gradient(ellipse at 22% 12%,#fff9 0%,transparent 19%),radial-gradient(ellipse 120% 70% at 20% 115%,#88b92f 0 58%,transparent 59%),radial-gradient(ellipse 110% 50% at 88% 110%,#46781a 0 66%,transparent 67%),linear-gradient(#175cbd,#76bff0 65%,#bce3f8);}
+  body[data-theme="xp"] .desktop:before,body[data-theme="xp"] .desktop:after {display:none;}
+  body[data-theme="xp"] .window {padding:4px;border-radius:9px 9px 3px 3px;border:1px solid #073489;background:#0054e9;box-shadow:0 15px 40px #173a6455,inset 0 1px #78b0ff;backdrop-filter:none;}
+  body[data-theme="xp"] .titlebar {height:34px;padding:2px 2px 0 7px;background:linear-gradient(#388bff,#0055e7 21%,#0050dc 82%,#1165ef);}
+  body[data-theme="xp"] .app-title {color:white;text-shadow:1px 1px #003480;font-family:Tahoma,Arial,sans-serif;font-weight:bold;}
+  body[data-theme="xp"] .window-buttons {border:0;gap:3px;margin:0;height:26px;box-shadow:none;border-radius:0;}
+  body[data-theme="xp"] .window-buttons button {width:25px;height:25px;border:1px solid white;border-radius:4px;background:linear-gradient(135deg,#8fbfff,#2369de 60%,#164cae);color:white;text-shadow:1px 1px #16468e;}
+  body[data-theme="xp"] .window-buttons button:last-child {width:25px;background:linear-gradient(135deg,#ffbd91,#e34f29 60%,#c43112);}
+  body[data-theme="xp"] .content {border:1px solid #0039a1;border-radius:0;background:#ece9d8;box-shadow:none;}
+  body[data-theme="xp"] .screen {border:2px inset #fff;border-radius:3px;background:linear-gradient(#fdfdf9,#d7e4f2);box-shadow:none;}
+  body[data-theme="xp"] .screen:before {display:none;}
+  body[data-theme="xp"] .time:not(.custom-color),body[data-theme="xp"] .time:not(.custom-color) .min,body[data-theme="xp"] .time:not(.custom-color) .sec {color:#123d78;}
+  body[data-theme="xp"] .time {text-shadow:none;}
+  body[data-theme="xp"] .time .separator {color:#557b9f;}
+  body[data-theme="xp"] .menu {background:#fff;border-color:#aca899;color:#222;box-shadow:3px 4px 8px #0005;font-family:Tahoma,Arial,sans-serif;}
+  body[data-theme="xp"] .menu button:hover,body[data-theme="xp"] .menu button:focus-visible {background:#316ac5;color:white;border-color:#316ac5;}
+  body[data-theme="xp"] .menu button:hover span,body[data-theme="xp"] .menu button:focus-visible span {color:inherit;}
+  /* Classic: Windows 98 raised and recessed controls. */
+  body[data-theme="classic"] .desktop {background:#008080;}
+  body[data-theme="classic"] .desktop:before,body[data-theme="classic"] .desktop:after {display:none;}
+  body[data-theme="classic"] .window {background:#c0c0c0;border:2px solid;border-color:#fff #111 #111 #fff;border-radius:0;padding:3px;box-shadow:2px 2px #444;backdrop-filter:none;}
+  body[data-theme="classic"] .titlebar {height:29px;padding:0 3px 0 5px;background:linear-gradient(90deg,#000080,#1084d0);}
+  body[data-theme="classic"] .app-title {height:26px;color:white;font: bold 13px Tahoma,Arial,sans-serif;text-shadow:none;}
+  body[data-theme="classic"] .orb {width:15px;height:15px;border-radius:0;background:linear-gradient(135deg,#fff 40%,#000080 41% 65%,#fff 66%);box-shadow:none;border:1px solid #111;}
+  body[data-theme="classic"] .window-buttons {margin:3px 0 0;height:21px;border:0;border-radius:0;gap:2px;box-shadow:none;}
+  body[data-theme="classic"] .window-buttons button,body[data-theme="classic"] .window-buttons button:last-child {width:20px;height:20px;background:#c0c0c0;border:2px solid;border-color:#fff #404040 #404040 #fff;color:#000;text-shadow:none;}
+  body[data-theme="classic"] .content {background:#c0c0c0;border:0;border-radius:0;box-shadow:none;}
+  body[data-theme="classic"] .screen {background:#fff;border:2px solid;border-color:#404040 #fff #fff #404040;border-radius:0;box-shadow:none;}
+  body[data-theme="classic"] .screen:before {display:none;}
+  body[data-theme="classic"] .time {text-shadow:none;}
+  body[data-theme="classic"] .time:not(.custom-color),body[data-theme="classic"] .time:not(.custom-color) .min,body[data-theme="classic"] .time:not(.custom-color) .sec,body[data-theme="classic"] .time:not(.custom-color) .separator {color:#111;}
+  body[data-theme="classic"] .menu {background:#c0c0c0;border:2px solid;border-color:#fff #333 #333 #fff;color:#000;box-shadow:2px 2px #444;font-family:Tahoma,Arial,sans-serif;}
+  body[data-theme="classic"] .menu button {border-radius:0;}
+  body[data-theme="classic"] .menu button:hover,body[data-theme="classic"] .menu button:focus-visible {background:#000080;color:#fff;border-color:#000080;}
+  body[data-theme="classic"] .menu button:hover span,body[data-theme="classic"] .menu button:focus-visible span {color:inherit;}
+  /* CRT: phosphor, scanlines and a restrained terminal bezel. */
+  body[data-theme="crt"] .desktop {background:radial-gradient(ellipse at center,#1b2820,#070d0a 70%);}
+  body[data-theme="crt"] .desktop:before,body[data-theme="crt"] .desktop:after {display:none;}
+  body[data-theme="crt"] .window {border:1px solid #435b48;border-radius:13px;background:linear-gradient(#343f37,#19221d);box-shadow:0 20px 70px #0009,inset 0 1px #738477;backdrop-filter:none;}
+  body[data-theme="crt"] .app-title {color:#a7d6ac;font-family:monospace;text-shadow:none;}
+  body[data-theme="crt"] .orb {border-color:#688e6c;background:radial-gradient(circle at 35% 25%,#d1ffb6,#43a250 45%,#144523);box-shadow:0 0 7px #65ec6b77;}
+  body[data-theme="crt"] .window-buttons {border-color:#56685a;box-shadow:none;}
+  body[data-theme="crt"] .window-buttons button,body[data-theme="crt"] .window-buttons button:last-child {color:#c3dfc5;background:linear-gradient(#465b4a,#26382a);border-color:#56685a;text-shadow:none;}
+  body[data-theme="crt"] .content {background:#1a241d;border-color:#435448;box-shadow:none;}
+  body[data-theme="crt"] .screen {background:radial-gradient(ellipse at center,#112b19,#041008 85%);border:2px solid #0a110c;box-shadow:inset 0 0 25px #000,0 1px #516354;border-radius:22px;}
+  body[data-theme="crt"] .screen:before {inset:0;height:auto;border-radius:inherit;background:repeating-linear-gradient(0deg,#0003 0 1px,transparent 1px 4px);z-index:2;}
+  body[data-theme="crt"] .time:not(.custom-color),body[data-theme="crt"] .time:not(.custom-color) .min,body[data-theme="crt"] .time:not(.custom-color) .sec {color:#a3ff9b;}
+  body[data-theme="crt"] .time {text-shadow:0 0 4px currentColor,0 0 15px #56fa6870;}
+  body[data-theme="crt"] .time .separator {color:#4fb460;}
+  body[data-theme="crt"] .menu {background:#121f16;color:#b9e8ba;border-color:#52765a;box-shadow:0 7px 22px #0008;font-family:monospace;}
+  body[data-theme="crt"] .menu h2,body[data-theme="crt"] .menu .mark,body[data-theme="crt"] .menu .code,body[data-theme="crt"] .menu .version {color:#92c396;}
+  body[data-theme="crt"] .menu button:hover,body[data-theme="crt"] .menu button:focus-visible {background:#284e30;border-color:#5f9968;}
+  body[data-theme="crt"] .menu hr {border-color:#405e46;}
+  /* Frutiger Aero: bright sky, translucent bubbles, glossy cyan/lime. */
+  body[data-theme="frutiger"] .desktop {background:radial-gradient(circle at 18% 22%,#fff9 0 2%,transparent 3%),radial-gradient(circle at 82% 17%,#fff 0%,#d0fbffb0 11%,transparent 29%),radial-gradient(ellipse at 8% 100%,#b7ed56 0%,#58c75c 28%,transparent 60%),linear-gradient(150deg,#0087d2,#83e6f6 49%,#cff8a6);}
+  body[data-theme="frutiger"] .desktop:before {width:34vw;height:34vw;min-width:160px;min-height:160px;left:auto;right:-4vw;bottom:2vh;transform:none;border:1px solid #fff9;background:radial-gradient(circle at 31% 21%,#fff 0%,#fff8 8%,transparent 30%),radial-gradient(circle at 64% 77%,#d9ffacaa,transparent 55%),radial-gradient(circle,#9ff6fc22 40%,#fff8 82%,#5acdda66);box-shadow:inset 0 0 24px #fff8,0 10px 24px #08759633;}
+  body[data-theme="frutiger"] .desktop:after {width:15vw;height:15vw;min-width:85px;min-height:85px;left:8vw;bottom:12vh;transform:none;border:1px solid #fff9;background:radial-gradient(circle at 30% 23%,#fff,transparent 31%),radial-gradient(circle,#d2fffd22 40%,#fff8 82%,#62c9da77);box-shadow:inset 0 0 20px #fff9;opacity:1;}
+  body[data-theme="frutiger"] .window {border-radius:24px;padding:9px;background:linear-gradient(135deg,#ffffffde,#85d7f6a0 39%,#e0ffbbb8 75%,#54c2c3ad);border:1px solid #fff;box-shadow:0 18px 48px #197e8b50,inset 0 0 0 2px #fff7;}
+  body[data-theme="frutiger"] .content {border-radius:15px;border-color:#fff;background:linear-gradient(#fff,#e1faff 55%,#e4f8d3);}
+  body[data-theme="frutiger"] .screen {background:linear-gradient(165deg,#38c1e6,#087aa7 52%,#076a91);border-color:#198bac;border-radius:19px;box-shadow:0 9px 18px #1387a23a,inset 0 1px 3px #fff9;}
+  body[data-theme="frutiger"] .time:not(.custom-color),body[data-theme="frutiger"] .time:not(.custom-color) .min,body[data-theme="frutiger"] .time:not(.custom-color) .sec {color:#f5fff0;}
+  body[data-theme="frutiger"] .time .separator {color:#b4f7bd;}
+  body[data-theme="frutiger"] .orb {background:radial-gradient(circle at 32% 21%,white,#b7ff99 25%,#43c55a 55%,#128d79);}
+  body[data-theme="frutiger"] .menu {border-radius:10px;border-color:#7dc7cf;background:linear-gradient(#fff,#e5f8ee);}
+  body .time.custom-color,body .time.custom-color .min,body .time.custom-color .sec,body .time.custom-color .separator {color:var(--custom-accent) !important;}
+  @media(max-width:420px){.menu {font-size:12px;} .menu button{padding-block:5px;} }
+
+
+  /* Time tools share the existing theme engine. */
+  .tool-panel {margin-top:16px;display:grid;gap:12px;font-size:13px;color:inherit;}
+  .tool-panel .controls {display:flex;gap:7px;flex-wrap:wrap;justify-content:center;align-items:center;}
+  .tool-panel button,.tool-panel select,.tool-panel input,.menu select {font:inherit;color:inherit;min-height:32px;border:1px solid #819cb1;border-radius:4px;padding:5px 10px;background:linear-gradient(#fff,#e0ebf4);}
+  .tool-panel button {cursor:pointer;min-width:76px;box-shadow:inset 0 1px #fff8;}
+  .tool-panel button:hover {filter:brightness(1.05);}
+  .tool-panel button:disabled {opacity:.55;cursor:default;}
+  .tool-panel input {background:#fff;min-width:0;}
+  .tool-panel input[type=number] {width:70px;}
+  .tool-panel label {display:flex;align-items:center;gap:5px;}
+  .tool-panel .message {text-align:center;min-height:1.2em;}
+  .tool-panel .laps {margin:0;padding:0;list-style:none;max-height:150px;overflow:auto;}
+  .laps li {display:flex;justify-content:space-between;padding:6px 10px;border-bottom:1px solid #9aadb755;font-family:Consolas,monospace;}
+  .converter-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+  .converter-grid label {display:grid;grid-template-columns:38px minmax(0,1fr);align-items:center;}
+  .converter-grid input {width:100%;font-family:Consolas,monospace;}
+  .converter-source {display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+  .converter-source input {flex:1;min-width:110px;font-family:Consolas,monospace;}
+  .menu .zone-row {display:grid;gap:5px;padding:6px 8px 6px 36px;}
+  .menu select {width:100%;min-width:0;padding:5px;}
+  .clock-date {text-align:center;margin-top:12px;font:600 clamp(12px,2.4vw,25px)/1.2 Consolas,monospace;color:inherit;overflow-wrap:anywhere;}
+  body[data-theme=crt] .tool-panel,body[data-theme=crt] .clock-date {color:#b9e8ba;}
+  body[data-theme=crt] .tool-panel :is(button,input,select),body[data-theme=crt] .menu select {background:#15271a;color:#c5f8c3;border-color:#52765a;box-shadow:none;}
+  body[data-theme=classic] .tool-panel :is(button,input,select),body[data-theme=classic] .menu select {border-radius:0;background:#c0c0c0;border:2px solid;border-color:#fff #444 #444 #fff;box-shadow:none;}
+  body[data-theme=classic] .tool-panel input {background:#fff;border-color:#444 #fff #fff #444;}
+  body[data-theme=xp] .tool-panel button {border-color:#245b94;background:linear-gradient(#fff,#e9e9da);}
+  body[data-theme=frutiger] .tool-panel button {border-color:#74b6c8;background:linear-gradient(#fff,#cceee9);border-radius:10px;}
+  .desktop.focus-mode {padding:0;}
+  .desktop.focus-mode .window {width:100%;border:0;border-radius:0;padding:0;box-shadow:none;background:none;}
+  .desktop.focus-mode .titlebar {position:fixed;top:8px;left:8px;right:8px;z-index:5;opacity:0;transition:opacity .15s;}
+  .desktop.focus-mode .titlebar:hover,.desktop.focus-mode .titlebar:focus-within {opacity:1;}
+  .desktop.focus-mode .content {border:0;box-shadow:none;background:none;}
+  .desktop.focus-mode .inner {padding:8px;}
+  .desktop.focus-mode .screen {padding:clamp(38px,12vh,150px) 8px;}
+  .desktop.focus-mode .time {font-size:calc(100cqw / var(--fit,12));}
+  @media(pointer:coarse){.desktop.focus-mode .titlebar {opacity:1;}}
+  @media(max-width:520px){.converter-grid{grid-template-columns:1fr;} .tool-panel input[type=number]{width:58px;} .tool-panel .controls{gap:5px;} }
+</style>
+</head>
+<body>
+<main class="desktop" id="desktop">
+  <section class="window" id="window" aria-label="Zegar binarny">
+    <header class="titlebar">
+      <button class="app-title" id="menu-toggle" aria-label="Ustawienia zegara" aria-haspopup="true" aria-expanded="false" title="Ustawienia zegara"><span class="orb" aria-hidden="true"></span><span id="clock-title">Zegar binarny</span></button>
+      <div class="window-buttons" aria-label="Sterowanie oknem">
+        <button id="minimize" title="Minimalizuj" aria-label="Minimalizuj">−</button>
+        <button id="maximize" title="Maksymalizuj lub przywróć" aria-label="Maksymalizuj lub przywróć">□</button>
+        <button id="close" title="Zamknij" aria-label="Zamknij">×</button>
+      </div>
+    </header>
+    <div class="content">
+      <div class="inner">
+        <div class="screen" role="timer" aria-live="off" aria-label="Czas w zapisie binarnym">
+          <div class="time"><span id="hours">00000</span><span class="separator">:</span><span class="min" id="minutes">000000</span><span class="separator" id="seconds-colon">:</span><span class="sec" id="seconds">000000</span></div>
+        </div>
+
+        <div class="clock-date" id="clock-date" hidden></div>
+        <section class="tool-panel" id="stopwatch-panel" hidden aria-label="Stoper">
+          <div class="controls"><button id="sw-start">Start</button><button id="sw-lap" disabled>Okrążenie</button><button id="sw-reset">Reset</button></div>
+          <ol class="laps" id="laps" aria-label="Okrążenia"></ol>
+        </section>
+        <section class="tool-panel" id="timer-panel" hidden aria-label="Minutnik">
+          <div class="controls" id="timer-inputs"><label>Godz. <input id="tm-h" type="number" min="0" max="99" value="0"></label><label>Min. <input id="tm-m" type="number" min="0" max="59" value="5"></label><label>Sek. <input id="tm-s" type="number" min="0" max="59" value="0"></label></div>
+          <div class="controls"><button id="tm-start">Start</button><button id="tm-reset">Reset</button></div>
+          <div class="message" id="tm-msg" role="status" hidden></div>
+        </section>
+        <section class="tool-panel" id="converter-panel" hidden aria-label="Konwerter systemów liczbowych">
+          <div class="converter-source"><label for="conv-base">System wejściowy</label><select id="conv-base"><option>DEC</option><option>BIN</option><option>HEX</option><option>OCT</option><option>BCD</option></select><input id="conv-input" aria-label="Liczba do konwersji" value="42" autocomplete="off" spellcheck="false"></div>
+          <div class="converter-grid" id="conv-results">
+            <label>BIN <input id="out-BIN" readonly></label><label>DEC <input id="out-DEC" readonly></label><label>HEX <input id="out-HEX" readonly></label><label>OCT <input id="out-OCT" readonly></label><label>BCD <input id="out-BCD" readonly></label>
+          </div><div class="message" id="conv-msg" role="status" hidden></div>
+        </section>
+      </div>
+    </div>
+  </section>
+  <button class="reopen" id="reopen" aria-label="Otwórz zegar binarny">Otwórz Zegar binarny</button>
+</main>
+<div class="menu" id="settings" aria-label="Ustawienia zegara" hidden>
+  <div id="main-menu">
+  <h2>Narzędzia</h2>
+  <button data-tool="clock"><span class="mark">✓</span><span>Zegar</span><span class="code">1</span></button>
+  <button data-tool="stopwatch"><span class="mark"></span><span>Stoper</span><span class="code">2</span></button>
+  <button data-tool="timer"><span class="mark"></span><span>Minutnik</span><span class="code">3</span></button>
+  <button data-tool="converter"><span class="mark"></span><span>Konwerter</span><span class="code">4</span></button>
+  <hr>
+  <h2>System liczbowy</h2>
+  <div role="group" aria-label="System liczbowy">
+    <button data-mode="BIN" aria-pressed="true"><span class="mark">✓</span><span>Binarny</span><span class="code">BIN</span></button>
+    <button data-mode="DEC" aria-pressed="false"><span class="mark"></span><span>Dziesiętny</span><span class="code">DEC</span></button>
+    <button data-mode="HEX" aria-pressed="false"><span class="mark"></span><span>Szesnastkowy</span><span class="code">HEX</span></button>
+    <button data-mode="OCT" aria-pressed="false"><span class="mark"></span><span>Ósemkowy</span><span class="code">OCT</span></button>
+    <button data-mode="BCD" aria-pressed="false"><span class="mark"></span><span>Binary-coded decimal</span><span class="code">BCD</span></button>
+  </div>
+  <hr>
+  <button id="toggle-seconds" aria-pressed="true"><span class="mark">✓</span><span>Pokazuj sekundy</span><span></span></button>
+  <button id="theme-open"><span class="mark">◈</span><span>Motyw i kolory</span><span class="code">›</span></button>
+  <button id="toggle-date"><span class="mark"></span><span>Pokazuj datę (DEC)</span><span></span></button>
+  <button id="display-open"><span class="mark">▣</span><span>Ekran i czas</span><span class="code">›</span></button>
+  <button id="reset"><span class="mark">↺</span><span>Przywróć ustawienia</span><span></span></button>
+  </div>
+  <div id="theme-menu" hidden>
+    <button id="theme-back"><span class="mark">‹</span><span>Wstecz</span><span></span></button>
+    <hr><h2>Motywy</h2>
+    <div role="group" aria-label="Motywy">
+      <button data-theme="win7"><span class="mark"></span><span>Windows 7 Aero</span><span class="code">7</span></button>
+      <button data-theme="vista"><span class="mark"></span><span>Windows Vista</span><span></span></button>
+      <button data-theme="xp"><span class="mark"></span><span>Windows XP Luna</span><span></span></button>
+      <button data-theme="classic"><span class="mark"></span><span>Windows 98</span><span></span></button>
+      <button data-theme="crt"><span class="mark"></span><span>CRT Terminal</span><span></span></button>
+      <button data-theme="frutiger"><span class="mark"></span><span>Frutiger Aero</span><span></span></button>
+    </div>
+    <hr><h2>Kolor cyfr</h2>
+    <label class="color-row" for="digit-color">Własny kolor <input type="color" id="digit-color" value="#d7f4ff"></label>
+    <button id="color-reset"><span class="mark">↺</span><span>Kolor domyślny</span><span></span></button>
+  </div>
+  <div id="display-menu" hidden>
+    <button id="display-back"><span class="mark">‹</span><span>Wstecz</span><span></span></button><hr>
+    <label class="zone-row">Strefa czasowa<select id="zone"><option value="Europe/Warsaw">Warszawa</option><option value="local">Lokalna (systemowa)</option><option value="UTC">UTC</option><option value="Europe/London">Londyn</option><option value="America/New_York">Nowy Jork</option><option value="Asia/Tokyo">Tokio</option></select></label>
+    <button id="focus-mode"><span class="mark"></span><span>Tryb bez ramek</span><span class="code">F</span></button>
+    <button id="fullscreen"><span class="mark">⛶</span><span>Pełny ekran</span><span class="code"></span></button>
+  </div>
+  <hr><div class="version">Aero Clock · v0.4.0</div>
+</div>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const root = $('desktop'), win = $('window'), menu = $('settings'), toggle = $('menu-toggle');
+  const screen = document.querySelector('.screen'), time = document.querySelector('.time');
+  const modes = {
+    BIN: { label:'Zegar binarny', base:2, widths:[5,6,6] },
+    DEC: { label:'Zegar dziesiętny', base:10, widths:[2,2,2] },
+    HEX: { label:'Zegar szesnastkowy', base:16, widths:[2,2,2] },
+    OCT: { label:'Zegar ósemkowy', base:8, widths:[2,2,2] },
+    BCD: { label:'Zegar BCD', widths:[8,8,8] }
+  };
+  const key = 'aero-clock-v04';
+  const themes = ['win7','vista','xp','classic','crt','frutiger'];
+  const themeColors = {win7:'#eefaff',vista:'#e4ffdc',xp:'#123d78',classic:'#111111',crt:'#a3ff9b',frutiger:'#f5fff0'};
+  const defaults = () => ({mode:'BIN', seconds:true, theme:'win7', color:null,date:false,zone:'Europe/Warsaw'});
+  let settings = defaults();
+  try {
+    const saved = JSON.parse(localStorage.getItem(key) || localStorage.getItem('aero-clock-v03') || localStorage.getItem('aero-clock-v02'));
+    if (saved && Object.hasOwn(modes,saved.mode) && typeof saved.seconds === 'boolean') {
+      settings = {...defaults(),mode:saved.mode,seconds:saved.seconds,theme:themes.includes(saved.theme)?saved.theme:'win7',color:typeof saved.color==='string' && /^#[0-9a-f]{6}$/i.test(saved.color)?saved.color:null,date:saved.date===true,zone:[...$('zone').options].some(o=>o.value===saved.zone)?saved.zone:'Europe/Warsaw'};
+    }
+  } catch (_) {} // Clock works even if storage is blocked.
+  function save() { try { localStorage.setItem(key,JSON.stringify(settings)); } catch (_) {} }
+  let formatter, dateFormatter, activeTool='clock';
+  const sw={start:null,elapsed:0,laps:[]}, tm={deadline:null,remaining:0,configured:false,done:false};
+  let audio;
+  function initAudio(){try{audio ||= new (window.AudioContext||window.webkitAudioContext)();audio.resume().catch(()=>{});}catch(_){} }
+  function beep(){try{if(!audio||audio.state!=='running')return;for(let i=0;i<3;i++){const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+i*.24;o.frequency.value=880;g.gain.setValueAtTime(.09,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+.2);}}catch(_){} }
+  function configureFormatters(){const zone=settings.zone==='local'?{}:{timeZone:settings.zone};formatter=new Intl.DateTimeFormat('en-GB',{...zone,hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});dateFormatter=new Intl.DateTimeFormat('pl-PL',{...zone,day:'2-digit',month:'2-digit',year:'numeric'});}
+  const encode = (n,i) => settings.mode === 'BCD'
+    ? String(n).padStart(2,'0').split('').map(d=>Number(d).toString(2).padStart(4,'0')).join('')
+    : n.toString(modes[settings.mode].base).toUpperCase().padStart(modes[settings.mode].widths[i],'0');
+  const swElapsed=()=>sw.elapsed+(sw.start===null?0:Math.max(0,performance.now()-sw.start));
+  const tmRemaining=()=>tm.deadline===null?tm.remaining:Math.max(0,tm.deadline-Date.now());
+  function durationParts(ms,ceil=false){const n=Math.max(0,ceil?Math.ceil(ms/1000):Math.floor(ms/1000));return [Math.floor(n/3600),Math.floor(n/60)%60,n%60];}
+  function renderTime(values){const showSeconds=activeTool!=='clock'||settings.seconds;const texts=values.map(encode);texts.forEach((v,i)=>{const target=$(['hours','minutes','seconds'][i]);if(target.textContent!==v)target.textContent=v;});const count=texts.slice(0,showSeconds?3:2).reduce((a,b)=>a+b.length,0)+(showSeconds?2:1);time.style.setProperty('--fit',String(count*.625+.25));}
+  function timerMessage(msg){$('tm-msg').textContent=msg;$('tm-msg').hidden=!msg;}
+  function syncTimer(){if(tm.deadline!==null&&tmRemaining()<=0){tm.deadline=null;tm.remaining=0;tm.done=true;timerMessage('Czas minął!');syncControls();beep();}}
+  function update() {
+    syncTimer();
+    if(activeTool==='converter')return;
+    if(activeTool==='stopwatch'){renderTime(durationParts(swElapsed()));return;}
+    if(activeTool==='timer'){renderTime(durationParts(tmRemaining(),true));return;}
+    const now=new Date(),parts=formatter.formatToParts(now);
+    renderTime(['hour','minute','second'].map(part=>Number(parts.find(p=>p.type===part).value)));
+    if(settings.date)$('clock-date').textContent=dateFormatter.format(now);
+  }
+  function syncControls(){ $('sw-start').textContent=sw.start===null?(sw.elapsed?'Wznów':'Start'):'Pauza';$('sw-lap').disabled=sw.start===null;$('tm-start').textContent=tm.deadline!==null?'Pauza':tm.configured&&!tm.done?'Wznów':'Start';for(const id of ['tm-h','tm-m','tm-s'])$(id).disabled=tm.configured&&!tm.done; }
+  function renderLaps(){const list=$('laps');list.replaceChildren();sw.laps.slice().reverse().forEach((ms,i)=>{const li=document.createElement('li'),a=document.createElement('span'),b=document.createElement('span');a.textContent='#'+(sw.laps.length-i);b.textContent=durationParts(ms).map(encode).join(':');li.append(a,b);list.append(li);});}
+  function timerInput(){const ns=['tm-h','tm-m','tm-s'].map(id=>$(id));if(ns.some(el=>el.value===''||!el.checkValidity()||!Number.isInteger(Number(el.value))))return null;return (Number(ns[0].value)*3600+Number(ns[1].value)*60+Number(ns[2].value))*1000;}
+  $('sw-start').onclick=()=>{if(sw.start===null)sw.start=performance.now();else{sw.elapsed=swElapsed();sw.start=null;}syncControls();update();};
+  $('sw-lap').onclick=()=>{if(sw.start!==null){sw.laps.push(swElapsed());renderLaps();}};
+  $('sw-reset').onclick=()=>{sw.start=null;sw.elapsed=0;sw.laps=[];renderLaps();syncControls();update();};
+  $('tm-start').onclick=()=>{initAudio();if(tm.deadline!==null){tm.remaining=tmRemaining();tm.deadline=null;}else{if(!tm.configured||tm.done){const value=timerInput();if(value===null||value<=0){timerMessage('Podaj poprawny czas większy od zera.');return;}tm.remaining=value;tm.configured=true;tm.done=false;}tm.deadline=Date.now()+tm.remaining;timerMessage('');}syncControls();update();};
+  function resetTimer(){tm.deadline=null;tm.configured=false;tm.done=false;tm.remaining=timerInput()||0;timerMessage('');syncControls();update();}
+  $('tm-reset').onclick=resetTimer;for(const id of ['tm-h','tm-m','tm-s'])$(id).addEventListener('input',resetTimer);
+  function convert(){const base=$('conv-base').value,raw=$('conv-input').value.trim().toUpperCase(),v=base==='BCD'?raw.replace(/\s+/g,''):raw;let n;try{if(v.length>256)throw Error('Maksymalnie 256 znaków.');if(base==='BCD'){if(!/^[01]+$/.test(v)||v.length%4)throw Error('BCD wymaga grup po 4 bity.');const ds=v.match(/.{4}/g).map(x=>parseInt(x,2));if(ds.some(x=>x>9))throw Error('W BCD każda grupa musi oznaczać cyfrę 0–9.');n=BigInt(ds.join(''));}else{const rx={BIN:/^[01]+$/,DEC:/^\d+$/,HEX:/^[0-9A-F]+$/,OCT:/^[0-7]+$/};if(!rx[base].test(v))throw Error('Niepoprawna liczba w wybranym systemie.');n=BigInt(({BIN:'0b',HEX:'0x',OCT:'0o',DEC:''})[base]+v);}for(const [k,b] of Object.entries({BIN:2,DEC:10,HEX:16,OCT:8}))$('out-'+k).value=n.toString(b).toUpperCase();$('out-BCD').value=n.toString().split('').map(d=>Number(d).toString(2).padStart(4,'0')).join(' ');$('conv-msg').hidden=true;}catch(e){for(const k of ['BIN','DEC','HEX','OCT','BCD'])$('out-'+k).value='';$('conv-msg').textContent=e.message;$('conv-msg').hidden=false;}}
+  $('conv-input').addEventListener('input',convert);$('conv-base').addEventListener('change',convert);
+  function setTool(tool){activeTool=tool;if(tool!=='clock')focusMode(false);if(tool==='timer'&&!tm.configured)tm.remaining=timerInput()||0;apply();closeMenu(true);}
+  function apply() {
+    configureFormatters();
+    document.body.dataset.theme=settings.theme;
+    document.documentElement.style.setProperty('--custom-accent',settings.color || themeColors[settings.theme]);
+    time.classList.toggle('custom-color',!!settings.color);
+    $('digit-color').value=settings.color || themeColors[settings.theme];
+    menu.querySelectorAll('[data-theme]').forEach(b=>{
+      const active=b.dataset.theme===settings.theme;
+      b.setAttribute('aria-pressed',String(active));b.querySelector('.mark').textContent=active?'✓':'';
+    });
+    const mode=modes[settings.mode];
+    const label=activeTool==='clock'?mode.label:({stopwatch:'Stoper',timer:'Minutnik',converter:'Konwerter'})[activeTool];
+    $('clock-title').textContent=label;screen.setAttribute('aria-label',label);
+    screen.hidden=activeTool==='converter';$('clock-date').hidden=activeTool!=='clock'||!settings.date;
+    for(const t of ['stopwatch','timer','converter'])$(t+'-panel').hidden=activeTool!==t;
+    $('seconds').hidden=$('seconds-colon').hidden=activeTool==='clock'&&!settings.seconds;
+    $('zone').value=settings.zone;
+    $('toggle-date').setAttribute('aria-pressed',String(settings.date));$('toggle-date').querySelector('.mark').textContent=settings.date?'✓':'';
+    menu.querySelectorAll('[data-tool]').forEach(b=>{const on=b.dataset.tool===activeTool;b.setAttribute('aria-pressed',String(on));b.querySelector('.mark').textContent=on?'✓':'';});
+    renderLaps();syncControls();if(activeTool==='converter')convert();
+    menu.querySelectorAll('[data-mode]').forEach(b=>{
+      const active=b.dataset.mode===settings.mode;
+      b.setAttribute('aria-pressed',String(active)); b.querySelector('.mark').textContent=active?'✓':'';
+    });
+    $('toggle-seconds').setAttribute('aria-pressed',String(settings.seconds));
+    $('toggle-seconds').querySelector('.mark').textContent=settings.seconds?'✓':'';
+    update();
+  }
+  function closeMenu(restore=false) {
+    if(menu.hidden)return;
+    menu.hidden=true; toggle.setAttribute('aria-expanded','false');
+    if(restore)toggle.focus();
+  }
+  function positionMenu(x,y) {
+    const r=menu.getBoundingClientRect();
+    menu.style.left=Math.max(8,Math.min(x,innerWidth-r.width-8))+'px';
+    menu.style.top=Math.max(8,Math.min(y,innerHeight-r.height-8))+'px';
+  }
+  function showPage(page) {
+    $('main-menu').hidden=page!=='main'; $('theme-menu').hidden=page!=='theme'; $('display-menu').hidden=page!=='display';
+    positionMenu(parseFloat(menu.style.left)||8,parseFloat(menu.style.top)||8);
+    (page==='theme'?$('theme-back'):page==='display'?$('display-back'):$('theme-open')).focus({preventScroll:true});
+  }
+  function openMenu(x,y) {
+    $('main-menu').hidden=false; $('theme-menu').hidden=true; $('display-menu').hidden=true;
+    menu.hidden=false; toggle.setAttribute('aria-expanded','true');
+    positionMenu(x,y);
+    menu.querySelector('[data-mode="'+settings.mode+'"]').focus({preventScroll:true});
+  }
+  toggle.addEventListener('click',()=>{
+    if(!menu.hidden){closeMenu(true);return;}
+    const r=toggle.getBoundingClientRect();openMenu(r.left,r.bottom+4);
+  });
+  win.addEventListener('contextmenu',e=>{e.preventDefault();openMenu(e.clientX,e.clientY);});
+  document.addEventListener('pointerdown',e=>{if(!menu.contains(e.target)&&!toggle.contains(e.target))closeMenu();});
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&!menu.hidden){e.preventDefault();closeMenu(true);}
+    if(!menu.hidden&&document.activeElement?.tagName!=='INPUT'&&['ArrowDown','ArrowUp','Home','End'].includes(e.key)){
+      e.preventDefault();const buttons=[...menu.querySelectorAll('button')].filter(b=>b.getClientRects().length);let i=buttons.indexOf(document.activeElement);
+      i=e.key==='Home'?0:e.key==='End'?buttons.length-1:(i+(e.key==='ArrowDown'?1:-1)+buttons.length)%buttons.length;
+      buttons[i].focus();
+    }
+  });
+  window.addEventListener('resize',()=>{if(!menu.hidden)positionMenu(parseFloat(menu.style.left)||8,parseFloat(menu.style.top)||8);});
+  menu.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{settings.mode=b.dataset.mode;save();apply();closeMenu(true);}));
+  $('theme-open').addEventListener('click',()=>showPage('theme'));
+  $('theme-back').addEventListener('click',()=>showPage('main'));
+  menu.querySelectorAll('[data-theme]').forEach(b=>b.addEventListener('click',()=>{settings.theme=b.dataset.theme;settings.color=null;save();apply();}));
+  $('digit-color').addEventListener('input',e=>{settings.color=e.target.value;document.documentElement.style.setProperty('--custom-accent',settings.color);time.classList.add('custom-color');save();});
+  $('color-reset').addEventListener('click',()=>{settings.color=null;save();apply();});
+  $('toggle-seconds').addEventListener('click',()=>{settings.seconds=!settings.seconds;save();apply();closeMenu(true);});
+  menu.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
+  $('toggle-date').onclick=()=>{settings.date=!settings.date;save();apply();closeMenu(true);};
+  $('display-open').onclick=()=>showPage('display');$('display-back').onclick=()=>showPage('main');
+  $('zone').onchange=e=>{settings.zone=e.target.value;save();apply();};
+  function focusMode(on){root.classList.toggle('focus-mode',on);$('focus-mode').querySelector('.mark').textContent=on?'✓':'';}
+  $('focus-mode').onclick=()=>{if(activeTool!=='clock')setTool('clock');focusMode(!root.classList.contains('focus-mode'));closeMenu();};
+  $('fullscreen').onclick=async()=>{closeMenu();try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch(_){focusMode(true);}};
+  document.addEventListener('keydown',e=>{if(e.ctrlKey||e.altKey||e.metaKey||['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)||!menu.hidden)return;if(['1','2','3','4'].includes(e.key)){setTool(['clock','stopwatch','timer','converter'][Number(e.key)-1]);}if(e.key.toLowerCase()==='f'){if(activeTool!=='clock')setTool('clock');focusMode(!root.classList.contains('focus-mode'));}if(e.key==='Escape')focusMode(false);});
+  $('reset').addEventListener('click',()=>{settings=defaults();focusMode(false);save();apply();closeMenu(true);});
+  function minimize(on){win.classList.toggle('minimized',on);$('minimize').textContent=on?'▢':'−';$('minimize').setAttribute('aria-label',on?'Przywróć':'Minimalizuj');}
+  $('minimize').addEventListener('click',()=>{closeMenu();minimize(!win.classList.contains('minimized'));});
+  $('maximize').addEventListener('click',()=>{closeMenu();minimize(false);win.classList.toggle('maximized');$('maximize').textContent=win.classList.contains('maximized')?'❐':'□';});
+  $('close').addEventListener('click',()=>{closeMenu();root.classList.add('closed');$('reopen').focus();});
+  $('reopen').addEventListener('click',()=>{root.classList.remove('closed');minimize(false);toggle.focus();});
+  apply();resetTimer();window.setInterval(update,100);document.addEventListener('visibilitychange',update);
+})();
+</script>
+</body>
+</html>

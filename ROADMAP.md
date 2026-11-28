@@ -1,0 +1,20 @@
+# Plan rozwoju
+
+1. **Fundament**: CMake, Qt Widgets, logika pięciu zapisów czasu i testy. Zrealizowane w pierwszym etapie.
+2. Ustawienia trwałe, wybór strefy i daty, skalowanie cyfr, pełna dostępność klawiatury oraz sześć motywów i kolory.
+3. Stoper oparty na zegarze monotonicznym, okrążenia i minutnik z alarmem; testy granic i pauzy.
+4. Konwerter dużych liczb, walidacja BCD i testy graniczne.
+5. Pełny ekran, tryb bez ramek, zasobnik, zawsze na wierzchu tam, gdzie obsługiwane, oraz wygaszacz z osobną integracją platformową.
+6. Integracje Waybar/Hyprland, pakowanie i CI dla Arch Linux oraz Windows 11.
+
+Wayland pozostawia pozycjonowanie, warstwy i część dekoracji kompozytorowi; nie należy obiecywać globalnego always-on-top ani wymuszonej pozycji okna. Zasobnik wymaga dostępnego hosta StatusNotifier. Integracje wygaszacza i Hyprlanda wymagają osobnych mechanizmów platformowych i weryfikacji na rzeczywistym środowisku. Logika czasu pozostaje niezależna od widoków, integracje odizolowane od rdzenia.
+
+## Stan prac nad v0.7.0
+
+Widoki narzędzi, ustawienia i motywy są zaimplementowane. Etap B został zamknięty w uzgodnionym zakresie; w C pozostaje weryfikacja akceptacyjna, w tym na docelowych platformach i rzeczywistym wyjściu audio. Zrzuty offscreen nie zastępują testów Wayland ani Windows.
+
+## v0.7.0 — zamknięte etapy
+
+- A — Correctness & Testing: **ukończony**. Testy obejmują referencyjne konwersje Python `int`, izolowane ustawienia, zegar, modele i widoki. Jednokrotne wyzwolenie i zatrzymanie alarmu oraz zmiana zegara ściennego są testowane przez wstrzykiwane zależności okna.
+- B — Visual Polish: **zamknięty** w uzgodnionym zakresie. Wykonano skalowanie cyfr, style, porównania i podstawową kontrolę interakcji; dalsze różnice względem HTML nie blokują odbioru.
+- C — Acceptance Testing: oczekuje.

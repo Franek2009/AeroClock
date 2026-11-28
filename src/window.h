@@ -1,0 +1,15 @@
+#pragma once
+#include <QWidget>
+#include <QElapsedTimer>
+#include <functional>
+#include "clock.h"
+#include "tools.h"
+class QSoundEffect; class QLabel; class QStackedWidget; class QLineEdit; class QComboBox; class QSpinBox;
+class Window : public QWidget {
+public: Window();
+ friend class WindowTests;
+private:
+ void refresh(); void setFocusMode(bool on); void theme(); void save(); void selectView(int index);
+ QLabel *display,*date,*laps,*message; QStackedWidget *views; QLineEdit *input; QComboBox *base; QSpinBox *hours,*minutes,*secs;
+ clockcore::Mode mode=clockcore::Mode::Binary; bool seconds=true,showDate=false,alarmed=false; QString zone="local",themeName="win7",color; QElapsedTimer monotonic; clockcore::Stopwatch stopwatch; clockcore::Countdown countdown; std::function<qint64()> elapsedNow; std::function<QDateTime()> wallNow; std::function<void()> playAlarm, stopAlarm; int lap=0; QList<qint64> lapTimes; bool focusMode=false; QWidget *header=nullptr; QSoundEffect *alarm=nullptr;
+};

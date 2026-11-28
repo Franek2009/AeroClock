@@ -1,0 +1,23 @@
+#include "themes.h"
+#include <QColor>
+QString themeStyle(const QString &name,const QString &custom) {
+ struct Palette { const char *id,*outer,*inner,*screen1,*screen2,*text,*digit,*border; };
+ static const Palette palettes[]={
+ {"win7","#89c4e3","#e7f5ff","#285a7c","#0b2941","#163b5b","#eefaff","#41799f"},
+ {"vista","#668f8b","#d3e5e1","#254347","#101e29","#14282c","#e4ffdc","#425c62"},
+ {"xp","#0054e9","#ece9d8","#fdfdf9","#d7e4f2","#123d78","#123d78","#0039a1"},
+ {"classic","#c0c0c0","#c0c0c0","#ffffff","#ffffff","#111111","#111111","#404040"},
+ {"crt","#19221d","#1a241d","#112b19","#041008","#b9e8ba","#a3ff9b","#52765a"},
+ {"frutiger","#85d7f6","#e4f8d3","#38c1e6","#076a91","#164d60","#f5fff0","#7dc7cf"}};
+ const Palette *p=&palettes[0]; for(const auto &v:palettes) if(name==v.id) p=&v;
+ QString digit=QColor(custom).isValid()?custom:p->digit;
+ QString style = QString("QWidget#root {background: qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 %1,stop:1 %2); color:%5;} QWidget {color:%5;} QLabel#screen {background:qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 %3,stop:1 %4);color:%6;border:2px solid %7;border-radius:12px;padding:12px;font-family:monospace;} QPushButton,QComboBox,QSpinBox,QLineEdit,QPlainTextEdit,QMenu {background:%2;color:%5;border:1px solid %7;border-radius:4px;padding:5px;} QMenu::item:selected {background:%1;}").arg(p->outer,p->inner,p->screen1,p->screen2,p->text,digit,p->border);
+ style += QString("QWidget#content {background:qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #ffffff,stop:1 %1);border:1px solid %2;border-radius:5px;} QLabel#title {font-weight:bold;padding:3px 5px;} QPushButton:hover {border:1px solid #53a4dc;} QPushButton:pressed {background:#a9cce3;} QPushButton:focus,QComboBox:focus,QLineEdit:focus,QPlainTextEdit:focus,QSpinBox:focus {border:2px solid #3487be;} QPushButton:disabled {color:#88949c;background:#d8dfe3;} QMenu::item {padding:5px 24px;} QMenu::item:disabled {color:#8a9399;}").arg(p->inner,p->border);
+ if(name=="xp") style += "QWidget#root {border:4px solid #0054e9;border-radius:8px;background:#0054e9;} QWidget#header {background:qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #388bff,stop:0.3 #0055e7,stop:1 #1165ef);} QLabel#title {color:white;} QWidget#content {background:#ece9d8;border:1px solid #0039a1;border-radius:0;} QLabel#screen {border:2px inset white;border-radius:2px;} QPushButton {background:qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 white,stop:1 #d6e2f0);border:1px solid #245b94;border-radius:3px;} QMenu::item:selected {background:#316ac5;color:white;}";
+ else if(name=="classic") style += "QWidget#root {border:3px outset #ddd;border-radius:0;background:#c0c0c0;} QWidget#header {background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #000080,stop:1 #1084d0);} QLabel#title {color:white;} QWidget#content {background:#c0c0c0;border:0;border-radius:0;} QLabel#screen {border:2px inset #ddd;border-radius:0;} QPushButton,QComboBox,QSpinBox,QLineEdit,QPlainTextEdit,QMenu {border:2px outset #ddd;border-radius:0;} QMenu::item:selected {background:#000080;color:white;}";
+ else if(name=="crt") style += "QWidget#root {border:1px solid #435b48;border-radius:13px;font-family:monospace;} QWidget#content {background:#1a241d;border:1px solid #435448;border-radius:5px;} QLabel#title {color:#a7d6ac;} QLabel#screen {border:3px solid #0a110c;border-radius:22px;} QPushButton {background:qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #465b4a,stop:1 #26382a);color:#c3dfc5;} QMenu::item:selected {background:#284e30;}";
+ else if(name=="frutiger") style += "QWidget#root {border:2px solid white;border-radius:24px;} QWidget#content {background:qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 white,stop:0.55 #e1faff,stop:1 #e4f8d3);border:1px solid white;border-radius:15px;} QLabel#screen {border:2px solid #9feaff;border-radius:19px;} QPushButton {border:1px solid #74b6c8;border-radius:10px;background:qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 white,stop:1 #cceee9);}";
+ else if(name=="vista") style += "QWidget#root {border:2px solid #263e49;border-radius:10px;background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 #e6f4f3,stop:0.42 #527671,stop:0.75 #9fb5b8,stop:1 #1e404a);} QWidget#content {background:qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #f7faf9,stop:1 #ccdcd9);border:1px solid #425c62;} QLabel#screen {border:1px solid #345d5d;border-radius:9px;} QPushButton {background:qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #eef9f4,stop:0.5 #a9c6c1,stop:1 #d6eae2);}";
+ else style += "QWidget#root {border:1px solid #416b88;border-radius:13px;} QPushButton {background:qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 white,stop:0.48 #e1f3ff,stop:0.5 #a6cde8,stop:1 #d2ebfa);}";
+ return style;
+}
