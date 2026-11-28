@@ -4,6 +4,8 @@
 #include <QApplication>
 #include <QSystemTrayIcon>
 #include <QStyle>
+#include <QSaveFile>
+#include <QMessageBox>
 #include <QCloseEvent>
 #include <QGuiApplication>
 #include <QSoundEffect>
@@ -52,6 +54,16 @@ Window::Window() {
  auto *resetSettings=menu->addAction("Przywróć ustawienia"); connect(resetSettings,&QAction::triggered,this,[this,sec,dt]{ mode=Mode::Binary; zone="Europe/Warsaw"; themeName="win7"; color.clear(); seconds=true; showDate=false; sec->setChecked(true); dt->setChecked(false); setFocusMode(false); theme(); save(); refresh(); });
  minimizeToTray=s.value("desktop/minimizeToTray",false).toBool();
  if(QSystemTrayIcon::isSystemTrayAvailable()) {tray=new QSystemTrayIcon(style()->standardIcon(QStyle::SP_ComputerIcon),this);auto *trayMenu=new QMenu(this);auto *restore=trayMenu->addAction("Otwórz AeroClock");connect(restore,&QAction::triggered,this,[this]{showNormal();raise();activateWindow();});auto *quit=trayMenu->addAction("Zakończ");connect(quit,&QAction::triggered,qApp,&QApplication::quit);tray->setContextMenu(trayMenu);tray->setToolTip("AeroClock");connect(tray,&QSystemTrayIcon::activated,this,[this](QSystemTrayIcon::ActivationReason r){if(r==QSystemTrayIcon::Trigger){showNormal();raise();activateWindow();}});tray->show();}
+ auto *autostart=menu->addAction("Uruchamiaj po zalogowaniu");autostart->setCheckable(true);
+#ifdef Q_OS_WIN
+ const QString runKey="HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Run"; QSettings runSettings(runKey,QSettings::NativeFormat); autostart->setChecked(runSettings.contains("AeroClock"));
+ connect(autostart,&QAction::toggled,this,[this,autostart,runKey](bool on){QSettings run(runKey,QSettings::NativeFormat);if(on)run.setValue("AeroClock",QString("\"%1\"").arg(QDir::toNativeSeparators(QCoreApplication::applicationFilePath())));else run.remove("AeroClock");run.sync();if(run.status()!=QSettings::NoError){autostart->blockSignals(true);autostart->setChecked(!on);autostart->blockSignals(false);QMessageBox::warning(this,"AeroClock","Nie udało się zmienić autostartu.");}});
+#elif defined(Q_OS_LINUX)
+ const QString autoDir=QStandardPaths::writableLocation(QStandardPaths::ConfigLocation)+"/autostart";const QString autoPath=autoDir+"/aeroclock.desktop";autostart->setChecked(QFile::exists(autoPath));
+ connect(autostart,&QAction::toggled,this,[this,autostart,autoDir,autoPath](bool on){bool ok=false;if(on){QString exe=QCoreApplication::applicationFilePath();exe.replace("\\","\\\\").replace("\"","\\\"").replace("$","\\$").replace("`","\\`").replace("%","%%");QDir().mkpath(autoDir);QSaveFile file(autoPath);if(file.open(QIODevice::WriteOnly)){QByteArray data=QString("[Desktop Entry]\nType=Application\nName=AeroClock\nExec=\"%1\"\nTerminal=false\n").arg(exe).toUtf8();ok=file.write(data)==data.size()&&file.commit();}}else ok=!QFile::exists(autoPath)||QFile::remove(autoPath);if(!ok){autostart->blockSignals(true);autostart->setChecked(!on);autostart->blockSignals(false);QMessageBox::warning(this,"AeroClock","Nie udało się zmienić autostartu.");}});
+#else
+ autostart->setEnabled(false);
+#endif
  auto *trayOption=menu->addAction("Minimalizuj do zasobnika");trayOption->setCheckable(true);trayOption->setChecked(minimizeToTray && tray);trayOption->setEnabled(tray);connect(trayOption,&QAction::toggled,this,[this](bool b){minimizeToTray=b;QSettings().setValue("desktop/minimizeToTray",b);});
  auto *topmost=menu->addAction("Zawsze na wierzchu");topmost->setCheckable(true);topmost->setEnabled(!QGuiApplication::platformName().startsWith("wayland"));topmost->setChecked(topmost->isEnabled()&&s.value("desktop/topmost",false).toBool());if(topmost->isChecked())setWindowFlag(Qt::WindowStaysOnTopHint,true);connect(topmost,&QAction::toggled,this,[this](bool b){QSettings().setValue("desktop/topmost",b);setWindowFlag(Qt::WindowStaysOnTopHint,b);show();});
  const QSize savedSize=s.value("desktop/size").toSize();if(savedSize.isValid())resize(savedSize.expandedTo(minimumSize()).boundedTo(QSize(7680,4320)));if(!QGuiApplication::platformName().startsWith("wayland")&&s.contains("desktop/position"))move(s.value("desktop/position").toPoint());
