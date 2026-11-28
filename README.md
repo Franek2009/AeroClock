@@ -1,48 +1,32 @@
-# AeroClock
+# AeroClock — 1.0.0-rc.1 w przygotowaniu
 
-Natywny zegar C++20/Qt 6 Widgets inspirowany niezależną Web Edition. Pierwszy etap obsługuje zegar BIN, DEC, HEX, OCT i BCD, ukrywanie sekund i menu kontekstowe. Używa lokalnej strefy systemowej; kolejne funkcje opisuje ROADMAP.md.
+Natywny zegar C++20 i Qt 6 Widgets z zapisami BIN, DEC, HEX, OCT i BCD, strefami, stoperem, minutnikiem, konwerterem dużych liczb oraz sześcioma motywami. Projekt nie używa WebEngine. Niezależną Web Edition v0.4.0 można uruchomić, otwierając oryginalny `aero_clock_v0.4.0.html` w przeglądarce.
 
-## Budowanie i testowanie
+## Budowanie i testy
 
-Wymagane: CMake 3.21+, kompilator C++20 oraz Qt 6 Widgets, Qt Multimedia i Qt Test.
+Wymagane: kompilator C++20, CMake 3.21+, Qt 6 Core, Widgets, Multimedia i Test oraz Python 3 do testów referencyjnych.
 
 ```sh
-cmake -S . -B build
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build
 ctest --test-dir build --output-on-failure
 ./build/aeroclock
 ```
 
-Na Windows użyj zestawu Qt i kompilatora zgodnych ze sobą, np. poprzez CMake z odpowiednim `CMAKE_PREFIX_PATH`. Oryginalny `aero_clock_v0.4.0.html` można otworzyć osobno w przeglądarce.
+Instalacja do katalogu użytkownika: `cmake --install build --prefix "$HOME/.local"`. W systemie Windows użyj zgodnych wersji Qt i MSVC oraz `cmake --build build --config Release`. Dalsze szczegóły i ograniczenia: [dystrybucja](packaging/DISTRIBUTION.md).
 
-## Analiza Web Edition v0.4.0
+## Używanie
 
-Interfejs opiera się na szklistej ramce, jasnych gradientach i ciemnym panelu cyfr; oferuje motywy Windows 7, Vista, XP, 98, CRT i Frutiger. Menu zawiera zegar, stoper z okrążeniami, minutnik z dźwiękiem, konwerter BigInt, wybór zapisu, sekund, daty, strefy, motywu i koloru. Ustawienia przechowywane są w localStorage; skróty 1–4 przełączają narzędzia, F tryb skupienia. BIN ma szerokości 5/6/6, pozostałe systemy po dwie cyfry, BCD koduje każdą cyfrę dziesiętną osobnym tetradem. Stoper korzysta z monotonicznego zegara, minutnik z terminu ściennego. Warstwa webowa i jej przechowywanie ustawień pozostają niezależne od aplikacji natywnej.
+Menu przycisku lub prawy przycisk myszy udostępniają ustawienia i narzędzia. Skróty 1–4 przełączają widoki, F włącza tryb skupienia, Escape z niego wychodzi. Autostart bieżącego użytkownika i minimalizowanie do zasobnika są opcjonalne. Pełnoekranowy zegar nie jest systemowym wygaszaczem ani blokadą ekranu.
 
-## Stan prac nad v0.7.0
+Na Waylandzie uruchom `QT_QPA_PLATFORM=wayland ./build/aeroclock`. Kompozytor steruje pozycją i warstwą okna, więc aplikacja nie wymusza pozycji ani always-on-top. Zasobnik wymaga hosta pulpitu; gdy nie jest dostępny, opcja minimalizowania do zasobnika jest wyłączona. Jeśli host zniknie po ukryciu okna, aplikacja próbuje je przywrócić.
 
-Dodano robocze widoki stopera, minutnika i konwertera oraz sześć palet motywów. Konwerter wykonuje arytmetykę na ciągach dziesiętnych (maksymalnie 256 znaków wejściowych) bez Boost. Ustawienia są zapisywane przez QSettings. Stoper i minutnik korzystają z QElapsedTimer; odświeżanie i alarm są obsługiwane przez timer interfejsu niezależnie od wybranego widoku. Zachowanie zegara monotonicznego podczas uśpienia zależy od systemu i użytego przez Qt zegara: nie gwarantuje się doliczania czasu uśpienia. Alarm nastąpi przy następnym odświeżeniu po wykryciu końca odliczania.
+Stoper i minutnik korzystają z zegara monotonicznego Qt, a nie zegara ściennego. Doliczanie czasu uśpienia zależy od platformy i zegara użytego przez Qt; nie jest gwarantowane. Alarm pojawia się po wykryciu końca odliczania. Rzeczywiste uśpienie oraz fizyczna słyszalność alarmu wymagają ręcznej weryfikacji.
 
-Implementacja v0.7.0 jest nieukończona: motywy stanowią uproszczone palety, skróty i tryb skupienia wymagają dalszej weryfikacji z Web Edition. Testy akceptacyjne interfejsu i skalowania pozostają do wykonania. Nie potwierdzono zachowania na Windows ani podczas uśpienia. Alarm używa syntetycznego sygnału Qt Multimedia; jego słyszalność zależy od skonfigurowanego wyjścia audio. Nie należy traktować tej wersji jako pełnej zgodności z Web Edition.
+## CLI, Waybar i Hyprland
 
-Ostatnie zmiany dodają formatowanie czasów narzędzi i okrążeń we wszystkich trybach, przycisk resetu ustawień i zatrzymywany alarm na podstawie QSoundEffect. Dostępność Qt Multimedia jest wymagana do budowania. Nie sprawdzono odtwarzania na fizycznym urządzeniu ani zachowania po zmianie zegara systemowego w rzeczywistej sesji. Różnice wizualne względem Web Edition pozostają istotne: brak efektów tła, pełnej rekonstrukcji ramki i szczegółów wszystkich kontrolek. Skalowanie wymaga dalszej weryfikacji. Pliki w `screenshots/` są zrzutami widgetów platformy offscreen, nie potwierdzają integracji Wayland.
+`aeroclock --print --mode HEX --zone UTC` wypisuje czas bez inicjalizacji GUI. `--json` zwraca obiekt `text`, `tooltip`, `class` dla Waybara. Opcje GUI: `--mode BIN|DEC|HEX|OCT|BCD`, `--theme win7|vista|xp|classic|crt|frutiger`, `--zone <IANA|local>`, `--view clock|stopwatch|timer|converter`. Przykłady konfiguracji: [Waybar](examples/waybar.jsonc) i [Hyprland](examples/hyprland.conf); nie są instalowane do konfiguracji użytkownika.
 
-## Testy poprawności — etap A
+## Status wydania
 
-Do uruchomienia testów potrzebny jest również Python 3. `ctest --test-dir build --output-on-failure` uruchamia Qt Test i niezależne porównanie konwertera z Python `int`. Testy okna ustawiają tymczasowy katalog QSettings i korzystają z platformy offscreen. Obejmują m.in. zapis, odczyt i reset ustawień, niepoprawne dane, zmiany widoku, okrążenia i stan alarmu; testy modeli używają sztucznych wartości zegara monotonicznego. Strefy obejmują oba przejścia DST w Warszawie.
-
-Etap A zakończono na podstawie testów automatycznych opisanych powyżej. Test okna używa wstrzykiwanych zegarów i licznika żądań alarmu; nie bada systemowego urządzenia audio. Testy offscreen nie zastępują późniejszej weryfikacji platformowej.
-
-## v0.7.0 — etap B w toku
-
-Zegar używa metryk czcionki i rozmiaru panelu do dopasowania cyfr. Testy offscreen sprawdzają sześć motywów, pięć systemów, trzy rozmiary, opcje daty i sekund oraz skale 1, 1.5 i 2; testowane są także długi BCD, tryb skupienia i zmiana motywu przy aktywnym stoperze. Porównania Web/Desktop w jednakowym rozmiarze oraz zrzuty narzędzi znajdują się w `screenshots/visual-b/`. Czas w porównaniach jest ustalony wyłącznie w trybie zrzutu; oryginalny HTML nie był zmieniany.
-
-Etap B nie jest jeszcze gotowy do odbioru: brak pełnej weryfikacji stanów interakcji, obcinania kontrolek i długich wyników konwertera. Pozostają różnice względem Web Edition, m.in. brak pełnego efektu szkła, poświaty i linii CRT, charakterystycznych dekoracji okna oraz identycznego układu narzędzi. Zrzuty offscreen nie potwierdzają jakości renderowania na rzeczywistym ekranie HiDPI.
-
-Aktualizacja audytu: wyniki konwertera są prezentowane w przewijanym polu tylko do odczytu, aby długie liczby pozostawały dostępne. Plansze `screenshots/visual-b/audit-themes.png` i `audit-views.png` zestawiają wcześniejsze zrzuty; widok konwertera na planszy przedstawia aktualną wersję. Testy okna offscreen używają zastępczego backendu alarmu i nie wymagają urządzenia audio; działanie rzeczywistego odtwarzania pozostaje do weryfikacji w etapie C.
-
-## CLI i integracja
-
-`./build/aeroclock --print --mode HEX --zone UTC` wypisuje czas bez inicjalizacji GUI. `--json` zwraca pojedynczy obiekt Waybara (`text`, `tooltip`, `class`); przykłady są w `examples/`. Parametry GUI: `--mode BIN|DEC|HEX|OCT|BCD`, `--theme win7|vista|xp|classic|crt|frutiger`, `--zone <IANA|local>`, `--view clock|stopwatch|timer|converter`. Uruchom `--help` po skrótową pomoc. Parametry są tymczasowe i same nie zapisują ustawień.
-
-Instalacja i ograniczenia pakowania: [packaging/DISTRIBUTION.md](packaging/DISTRIBUTION.md). Zasobnik zależy od hosta pulpitu. Zawsze na wierzchu jest wyłączone w Waylandzie, gdzie decyzję o warstwach podejmuje kompozytor. Tryb pełnoekranowego zegara nie jest wygaszaczem systemowym ani blokadą ekranu. Autostart jest domyślnie wyłączony; opcja w menu zmienia wyłącznie autostart bieżącego użytkownika.
+Licencja projektu nie została jeszcze wybrana. Weryfikacja Windows, GitHub Actions i ręczny odbiór platformowy pozostają otwarte. Przed publikacją przejdź [checklistę wydania](RELEASE_CHECKLIST.md) i [testy odbiorcze](ACCEPTANCE.md). Różnice wyglądu względem Web Edition są świadome; zrzuty porównawcze znajdują się w `screenshots/visual-b/`.

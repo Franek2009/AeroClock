@@ -22,3 +22,7 @@ Widoki narzędzi, ustawienia i motywy są zaimplementowane. Etap B został zamkn
 ## v0.8–0.9 — w toku
 
 Dodano podstawowy zasobnik, opcję minimalizowania, warunkowe always-on-top, geometrię, pełnoekranowy zegar oraz CLI JSON/tekst. Instalacja CMake, przykłady i CI są przygotowane do weryfikacji. Pozostają: kompletne testy autostartu i pozostałych ustawień integracji i braku zasobnika, weryfikacja Wayland i Windows, ukończenie PKGBUILD, wybór licencji i przegląd licencji zależności. Alarm i zachowanie podczas uśpienia nadal wymagają ręcznego potwierdzenia. Nie jest to jeszcze wydanie gotowe do publikacji.
+
+## 1.0.0-rc.1 — przygotowanie
+
+Stabilizacja i testy lokalne w toku. Przed publikacją pozostają decyzja o licencji, ostateczny adres źródeł i suma pakietu, rzeczywisty przebieg CI oraz testy Windows, Waylanda, alarmu i uśpienia. Szczegóły w RELEASE_CHECKLIST.md.

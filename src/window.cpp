@@ -1,5 +1,6 @@
 #include "window.h"
 #include "themes.h"
+#include "autostart.h"
 #include "clockdisplay.h"
 #include <QApplication>
 #include <QSystemTrayIcon>
@@ -52,15 +53,15 @@ Window::Window() {
  auto *zones=menu->addMenu("Strefa czasowa");auto *local=zones->addAction("Lokalna");connect(local,&QAction::triggered,this,[this]{zone="local";save();refresh();});for(const auto &id:QTimeZone::availableTimeZoneIds()){QString str=QString::fromUtf8(id);auto *a=zones->addAction(str);connect(a,&QAction::triggered,this,[this,str]{zone=str;save();refresh();});}
  auto *themes=menu->addMenu("Motyw");QStringList ids={"win7","vista","xp","classic","crt","frutiger"};QStringList labels={"Windows 7 Aero","Windows Vista","Windows XP Luna","Windows 98","CRT Terminal","Frutiger Aero"};for(int i=0;i<ids.size();i++){auto *a=themes->addAction(labels[i]);connect(a,&QAction::triggered,this,[this,ids,i]{themeName=ids[i];color.clear();theme();save();});} auto *custom=themes->addAction("Kolor cyfr…");connect(custom,&QAction::triggered,this,[this]{QColor c=QColorDialog::getColor(Qt::white,this);if(c.isValid()){color=c.name();theme();save();}});auto *def=themes->addAction("Kolor domyślny");connect(def,&QAction::triggered,this,[this]{color.clear();theme();save();});
  auto *resetSettings=menu->addAction("Przywróć ustawienia"); connect(resetSettings,&QAction::triggered,this,[this,sec,dt]{ mode=Mode::Binary; zone="Europe/Warsaw"; themeName="win7"; color.clear(); seconds=true; showDate=false; sec->setChecked(true); dt->setChecked(false); setFocusMode(false); theme(); save(); refresh(); });
- minimizeToTray=s.value("desktop/minimizeToTray",false).toBool();
- if(QSystemTrayIcon::isSystemTrayAvailable()) {tray=new QSystemTrayIcon(style()->standardIcon(QStyle::SP_ComputerIcon),this);auto *trayMenu=new QMenu(this);auto *restore=trayMenu->addAction("Otwórz AeroClock");connect(restore,&QAction::triggered,this,[this]{showNormal();raise();activateWindow();});auto *quit=trayMenu->addAction("Zakończ");connect(quit,&QAction::triggered,qApp,&QApplication::quit);tray->setContextMenu(trayMenu);tray->setToolTip("AeroClock");connect(tray,&QSystemTrayIcon::activated,this,[this](QSystemTrayIcon::ActivationReason r){if(r==QSystemTrayIcon::Trigger){showNormal();raise();activateWindow();}});tray->show();}
+ trayAvailable=[] {return QSystemTrayIcon::isSystemTrayAvailable();}; minimizeToTray=s.value("desktop/minimizeToTray",false).toBool();
+ if(QSystemTrayIcon::isSystemTrayAvailable()) {tray=new QSystemTrayIcon(style()->standardIcon(QStyle::SP_ComputerIcon),this);auto *trayMenu=new QMenu(this);auto *restore=trayMenu->addAction("Otwórz AeroClock");connect(restore,&QAction::triggered,this,[this]{hiddenForTray=false;showNormal();raise();activateWindow();});auto *quit=trayMenu->addAction("Zakończ");connect(quit,&QAction::triggered,qApp,&QApplication::quit);tray->setContextMenu(trayMenu);tray->setToolTip("AeroClock");connect(tray,&QSystemTrayIcon::activated,this,[this](QSystemTrayIcon::ActivationReason r){if(r==QSystemTrayIcon::Trigger){hiddenForTray=false;showNormal();raise();activateWindow();}});tray->show();}
  auto *autostart=menu->addAction("Uruchamiaj po zalogowaniu");autostart->setCheckable(true);
 #ifdef Q_OS_WIN
  const QString runKey="HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Run"; QSettings runSettings(runKey,QSettings::NativeFormat); autostart->setChecked(runSettings.contains("AeroClock"));
  connect(autostart,&QAction::toggled,this,[this,autostart,runKey](bool on){QSettings run(runKey,QSettings::NativeFormat);if(on)run.setValue("AeroClock",QString("\"%1\"").arg(QDir::toNativeSeparators(QCoreApplication::applicationFilePath())));else run.remove("AeroClock");run.sync();if(run.status()!=QSettings::NoError){autostart->blockSignals(true);autostart->setChecked(!on);autostart->blockSignals(false);QMessageBox::warning(this,"AeroClock","Nie udało się zmienić autostartu.");}});
 #elif defined(Q_OS_LINUX)
  const QString autoDir=QStandardPaths::writableLocation(QStandardPaths::ConfigLocation)+"/autostart";const QString autoPath=autoDir+"/aeroclock.desktop";autostart->setChecked(QFile::exists(autoPath));
- connect(autostart,&QAction::toggled,this,[this,autostart,autoDir,autoPath](bool on){bool ok=false;if(on){QString exe=QCoreApplication::applicationFilePath();exe.replace("\\","\\\\").replace("\"","\\\"").replace("$","\\$").replace("`","\\`").replace("%","%%");QDir().mkpath(autoDir);QSaveFile file(autoPath);if(file.open(QIODevice::WriteOnly)){QByteArray data=QString("[Desktop Entry]\nType=Application\nName=AeroClock\nExec=\"%1\"\nTerminal=false\n").arg(exe).toUtf8();ok=file.write(data)==data.size()&&file.commit();}}else ok=!QFile::exists(autoPath)||QFile::remove(autoPath);if(!ok){autostart->blockSignals(true);autostart->setChecked(!on);autostart->blockSignals(false);QMessageBox::warning(this,"AeroClock","Nie udało się zmienić autostartu.");}});
+ connect(autostart,&QAction::toggled,this,[this,autostart,autoPath](bool on){const bool ok=writeAutostartFile(autoPath,QCoreApplication::applicationFilePath(),on);if(!ok){autostart->blockSignals(true);autostart->setChecked(!on);autostart->blockSignals(false);QMessageBox::warning(this,"AeroClock","Nie udało się zmienić autostartu.");}});
 #else
  autostart->setEnabled(false);
 #endif
@@ -78,6 +79,7 @@ Window::Window() {
 #else
  alarm=new QSoundEffect(this); alarm->setSource(QUrl::fromLocalFile(path)); alarm->setLoopCount(QSoundEffect::Infinite); alarm->setVolume(0.5f); playAlarm=[this]{alarm->play();}; stopAlarm=[this]{alarm->stop();};
 #endif
+ auto *trayWatch=new QTimer(this); connect(trayWatch,&QTimer::timeout,this,[this]{checkTray();});trayWatch->start(1000);
  auto *timer=new QTimer(this);connect(timer,&QTimer::timeout,this,[this]{refresh();});timer->start(100);theme();refresh();
 }
 void Window::selectView(int i){if(i!=0 && focusMode)setFocusMode(false);views->setCurrentIndex(i);views->setVisible(i!=0);refresh();}
@@ -89,4 +91,6 @@ void Window::refresh(){auto now=elapsedNow();if(countdown.finished(now)&&!alarme
 void Window::applyOptions(const QString &m,const QString &t,const QString &z,const QString &v){if(!m.isEmpty()){int i=QStringList{"BIN","DEC","HEX","OCT","BCD"}.indexOf(m);if(i>=0)mode=static_cast<Mode>(i);}if(!t.isEmpty())themeName=t;if(!z.isEmpty())zone=z;theme();if(!v.isEmpty()){int i=QStringList{"clock","stopwatch","timer","converter"}.indexOf(v);if(i>=0)selectView(i);}refresh();}
 
 void Window::closeEvent(QCloseEvent *event){QSettings s;if(!isFullScreen()&&!isMaximized()){s.setValue("desktop/size",size());if(!QGuiApplication::platformName().startsWith("wayland"))s.setValue("desktop/position",pos());}QWidget::closeEvent(event);}
-void Window::changeEvent(QEvent *event){QWidget::changeEvent(event);if(event->type()==QEvent::WindowStateChange&&isMinimized()&&minimizeToTray&&tray)QTimer::singleShot(0,this,[this]{hide();});}
+void Window::changeEvent(QEvent *event){QWidget::changeEvent(event);if(event->type()==QEvent::WindowStateChange&&isMinimized()&&minimizeToTray&&tray)QTimer::singleShot(0,this,[this]{if(trayAvailable()){hiddenForTray=true;hide();}else showNormal();});}
+
+void Window::checkTray(){if(hiddenForTray&&!trayAvailable()){hiddenForTray=false;hiddenForTray=false;showNormal();raise();activateWindow();}}

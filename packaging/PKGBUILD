@@ -1,17 +1,15 @@
-# Local source snapshot recipe. Place an AeroClock source tarball alongside this file.
+# Local working-tree recipe; run makepkg from packaging/ in a complete checkout.
 pkgname=aeroclock
-pkgver=0.9.0
+pkgver=1.0.0rc1
 pkgrel=1
 pkgdesc='Native multi-base clock and time tools'
 arch=('x86_64')
-url='https://example.invalid/aeroclock'
-license=('LicenseRef-unassigned')
 depends=('qt6-base' 'qt6-multimedia')
 makedepends=('cmake' 'python')
-source=("${pkgname}-${pkgver}.tar.gz")
-sha256sums=('SKIP')
+source=()
+sha256sums=()
 build() {
-  cmake -S "$srcdir/${pkgname}-${pkgver}" -B build -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release
+  cmake -S "$startdir/.." -B build -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release
   cmake --build build
 }
 check() { ctest --test-dir build --output-on-failure; }

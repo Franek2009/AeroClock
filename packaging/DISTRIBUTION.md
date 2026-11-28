@@ -1,9 +1,13 @@
-# Dystrybucja — stan roboczy
+# Budowanie i dystrybucja
 
-Instalacja lokalna do katalogu użytkownika: `cmake --install build --prefix "$HOME/.local"`. Nie uruchamiaj instalacji systemowej bez świadomej decyzji. `.desktop` i ikona SVG są własnymi zasobami projektu.
+Lokalny test instalacji: `cmake --install build --prefix "$PWD/build/install-test"`. Instalacja użytkownika: `cmake --install build --prefix "$HOME/.local"`. Wayland wymaga wtyczki platformowej Qt Wayland, hosta zasobnika dla ikony oraz dostępnego backendu dźwięku.
 
-Na Windows zbuduj wersję Release odpowiednim zestawem Qt/MSVC, skopiuj `aeroclock.exe` do pustego katalogu, uruchom `windeployqt --release --no-translations <katalog>/aeroclock.exe` i spakuj katalog. Workflow tworzy taki artefakt; nie został jeszcze sprawdzony na Windows.
+`PKGBUILD` buduje bieżące lokalne drzewo źródeł i nie zawiera fikcyjnego URL ani sumy. Nie jest recepturą do AUR: przed publikacją wymagane są rzeczywiste źródła, wersjonowane archiwum, suma i licencja projektu.
 
-PKGBUILD jest szkicem dla lokalnego archiwum źródeł. Przed publikacją trzeba ustalić oficjalny URL, licencję projektu i zweryfikować sumę źródeł zamiast `SKIP`, a następnie przetestować makepkg w czystym środowisku. Nie jest gotowy do AUR.
+Windows: zbudować Release, uruchomić `windeployqt --release --no-translations` na exe i spakować wynik. Workflow pokazuje ten proces; nie był uruchomiony ani zweryfikowany na Windows. Artefakt nie jest jeszcze kompletnym pakietem wydawniczym.
 
-Licencja kodu projektu nie została zadeklarowana przez właściciela; nie należy zakładać zgody na redystrybucję. Qt jest dostępne na licencjach komercyjnych i LGPL/GPL w zależności od modułu i sposobu użycia. Przed dystrybucją sprawdź licencje dokładnych wersji Qt i pluginów, dołącz wymagane informacje i teksty licencji, oraz zapewnij zgodność z wymaganiami dla bibliotek dynamicznych i możliwość ich wymiany. Backend multimedialny może używać FFmpeg i innych bibliotek o odrębnych warunkach; sprawdź rzeczywisty zestaw binariów, konfigurację i kodeki. Nie jest to zatwierdzony audyt prawny.
+## Licencje i zależności
+
+Licencja kodu AeroClock nie została określona; MIT jest rozważana, lecz niezatwierdzona. Nie przyznaje się automatycznie praw redystrybucji. Qt 6 (Core, Gui, Widgets, Network, Multimedia, pluginy platformowe i multimedialne) jest oferowane na warunkach komercyjnych oraz zależnie od komponentu LGPL/GPL; sprawdzić dokładny zestaw, wersje i licencje. Dynamiczne dołączenie nie usuwa obowiązków LGPL: należy dołączyć właściwe informacje i teksty oraz zapewnić spełnienie warunków wymiany biblioteki. FFmpeg, jeśli dołączony przez backend Qt, oraz jego kodeki mają licencje zależne od konfiguracji (LGPL/GPL i licencje komponentów); wymagana jest inspekcja rzeczywistych binariów. Inne biblioteki systemowe i tranzytywne mają własne licencje; pełny wykaz dla każdej paczki musi być sporządzony po zbudowaniu artefaktu. Nie jest to opinia prawna ani zatwierdzony audyt dystrybucji.
+
+W lokalnej kompilacji Arch `ldd` wskazuje bezpośrednio m.in. Qt6 Widgets, Multimedia, Gui, Network i Core, libstdc++, glibc, OpenGL i GLX. Pośrednio ładowane są m.in. Qt DBus, PulseAudio, X11, fontconfig, ICU i biblioteki sieciowe; pluginy wybierane dynamicznie przez Qt nie muszą pojawić się w `ldd`. Ostateczny zestaw Windows/Linux należy sprawdzić osobno wraz z ich licencjami.

@@ -11,3 +11,4 @@
 - `src/clockdisplay.*` — skalowanie tekstu zegara według metryk i rozmiaru panelu.
 - `src/cli.*` — analiza parametrów i format wyjścia CLI/Waybar bez GUI.
 - `packaging/`, `examples/`, `.github/workflows/` — instalacja, przykłady i CI.
+- `src/autostart.*` — zapis wpisu autostartu Linux; `RELEASE_CHECKLIST.md` — warunki publikacji.
