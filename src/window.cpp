@@ -2,6 +2,10 @@
 #include "themes.h"
 #include "clockdisplay.h"
 #include <QApplication>
+#include <QSystemTrayIcon>
+#include <QStyle>
+#include <QCloseEvent>
+#include <QGuiApplication>
 #include <QSoundEffect>
 #include <QFile>
 #include <QDir>
@@ -46,6 +50,12 @@ Window::Window() {
  auto *zones=menu->addMenu("Strefa czasowa");auto *local=zones->addAction("Lokalna");connect(local,&QAction::triggered,this,[this]{zone="local";save();refresh();});for(const auto &id:QTimeZone::availableTimeZoneIds()){QString str=QString::fromUtf8(id);auto *a=zones->addAction(str);connect(a,&QAction::triggered,this,[this,str]{zone=str;save();refresh();});}
  auto *themes=menu->addMenu("Motyw");QStringList ids={"win7","vista","xp","classic","crt","frutiger"};QStringList labels={"Windows 7 Aero","Windows Vista","Windows XP Luna","Windows 98","CRT Terminal","Frutiger Aero"};for(int i=0;i<ids.size();i++){auto *a=themes->addAction(labels[i]);connect(a,&QAction::triggered,this,[this,ids,i]{themeName=ids[i];color.clear();theme();save();});} auto *custom=themes->addAction("Kolor cyfr…");connect(custom,&QAction::triggered,this,[this]{QColor c=QColorDialog::getColor(Qt::white,this);if(c.isValid()){color=c.name();theme();save();}});auto *def=themes->addAction("Kolor domyślny");connect(def,&QAction::triggered,this,[this]{color.clear();theme();save();});
  auto *resetSettings=menu->addAction("Przywróć ustawienia"); connect(resetSettings,&QAction::triggered,this,[this,sec,dt]{ mode=Mode::Binary; zone="Europe/Warsaw"; themeName="win7"; color.clear(); seconds=true; showDate=false; sec->setChecked(true); dt->setChecked(false); setFocusMode(false); theme(); save(); refresh(); });
+ minimizeToTray=s.value("desktop/minimizeToTray",false).toBool();
+ if(QSystemTrayIcon::isSystemTrayAvailable()) {tray=new QSystemTrayIcon(style()->standardIcon(QStyle::SP_ComputerIcon),this);auto *trayMenu=new QMenu(this);auto *restore=trayMenu->addAction("Otwórz AeroClock");connect(restore,&QAction::triggered,this,[this]{showNormal();raise();activateWindow();});auto *quit=trayMenu->addAction("Zakończ");connect(quit,&QAction::triggered,qApp,&QApplication::quit);tray->setContextMenu(trayMenu);tray->setToolTip("AeroClock");connect(tray,&QSystemTrayIcon::activated,this,[this](QSystemTrayIcon::ActivationReason r){if(r==QSystemTrayIcon::Trigger){showNormal();raise();activateWindow();}});tray->show();}
+ auto *trayOption=menu->addAction("Minimalizuj do zasobnika");trayOption->setCheckable(true);trayOption->setChecked(minimizeToTray && tray);trayOption->setEnabled(tray);connect(trayOption,&QAction::toggled,this,[this](bool b){minimizeToTray=b;QSettings().setValue("desktop/minimizeToTray",b);});
+ auto *topmost=menu->addAction("Zawsze na wierzchu");topmost->setCheckable(true);topmost->setEnabled(!QGuiApplication::platformName().startsWith("wayland"));topmost->setChecked(topmost->isEnabled()&&s.value("desktop/topmost",false).toBool());if(topmost->isChecked())setWindowFlag(Qt::WindowStaysOnTopHint,true);connect(topmost,&QAction::toggled,this,[this](bool b){QSettings().setValue("desktop/topmost",b);setWindowFlag(Qt::WindowStaysOnTopHint,b);show();});
+ const QSize savedSize=s.value("desktop/size").toSize();if(savedSize.isValid())resize(savedSize.expandedTo(minimumSize()).boundedTo(QSize(7680,4320)));if(!QGuiApplication::platformName().startsWith("wayland")&&s.contains("desktop/position"))move(s.value("desktop/position").toPoint());
+ auto *screensaver=menu->addAction("Pełnoekranowy zegar");connect(screensaver,&QAction::triggered,this,[this]{selectView(0);showFullScreen();});
  auto *full=menu->addAction("Pełny ekran");connect(full,&QAction::triggered,this,[this]{isFullScreen()?showNormal():showFullScreen();});auto *frameless=menu->addAction("Bez ramek");frameless->setCheckable(true);connect(frameless,&QAction::toggled,this,[this](bool b){setWindowFlag(Qt::FramelessWindowHint,b);show();});setContextMenuPolicy(Qt::CustomContextMenu);connect(this,&QWidget::customContextMenuRequested,this,[this,menu](const QPoint&p){menu->exec(mapToGlobal(p));});
  auto *f=new QShortcut(QKeySequence("F"),this);connect(f,&QShortcut::activated,this,[this]{selectView(0);setFocusMode(!focusMode);});auto *esc=new QShortcut(QKeySequence(Qt::Key_Escape),this);connect(esc,&QShortcut::activated,this,[this]{if(focusMode)setFocusMode(false);else if(isFullScreen())showNormal();});
  // Generate a license-free 880 Hz PCM tone in the per-user cache.
@@ -63,3 +73,8 @@ void Window::setFocusMode(bool on){focusMode=on;header->setVisible(!on);setWindo
 void Window::save(){QSettings s;s.setValue("mode",int(mode));s.setValue("seconds",seconds);s.setValue("date",showDate);s.setValue("zone",zone);s.setValue("theme",themeName);s.setValue("color",color);}
 void Window::theme(){setStyleSheet(themeStyle(themeName,color));}
 void Window::refresh(){auto now=elapsedNow();if(countdown.finished(now)&&!alarmed){alarmed=true;message->setText("Czas minął!");playAlarm();}QDateTime current=wallNow();if(zone!="local")current=current.toTimeZone(QTimeZone(zone.toUtf8()));int view=views->currentIndex();QString text;if(view==0)text=format(current.time(),mode,seconds);else if(view==1||view==2){qint64 ms=view==1?stopwatch.elapsed(now):countdown.remaining(now);text=formatDuration(ms,mode,view==2);}QStringList lapLines; for(int i=0;i<lapTimes.size();++i) lapLines << QString("#%1  %2").arg(lapTimes.size()-i).arg(formatDuration(lapTimes[i],mode)); laps->setText(lapLines.join('\n')); display->setVisible(view!=3);static_cast<ClockDisplay*>(display)->setClockText(text);date->setVisible(view==0&&showDate);date->setText(current.date().toString("dd.MM.yyyy"));}
+
+void Window::applyOptions(const QString &m,const QString &t,const QString &z,const QString &v){if(!m.isEmpty()){int i=QStringList{"BIN","DEC","HEX","OCT","BCD"}.indexOf(m);if(i>=0)mode=static_cast<Mode>(i);}if(!t.isEmpty())themeName=t;if(!z.isEmpty())zone=z;theme();if(!v.isEmpty()){int i=QStringList{"clock","stopwatch","timer","converter"}.indexOf(v);if(i>=0)selectView(i);}refresh();}
+
+void Window::closeEvent(QCloseEvent *event){QSettings s;if(!isFullScreen()&&!isMaximized()){s.setValue("desktop/size",size());if(!QGuiApplication::platformName().startsWith("wayland"))s.setValue("desktop/position",pos());}QWidget::closeEvent(event);}
+void Window::changeEvent(QEvent *event){QWidget::changeEvent(event);if(event->type()==QEvent::WindowStateChange&&isMinimized()&&minimizeToTray&&tray)QTimer::singleShot(0,this,[this]{hide();});}
