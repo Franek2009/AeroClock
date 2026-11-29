@@ -6,3 +6,5 @@
 - [ ] Dla każdego artefaktu sporządzić pełny wykaz dołączonych komponentów, wersji, licencji i wymaganych informacji; dołączyć odpowiednie teksty licencji i materiały wymagane dla Qt/FFmpeg i pozostałych zależności.
 - [ ] Wykonać ręczne testy z ACCEPTANCE.md, w tym słyszalność alarmu, uśpienie oraz integrację zasobnika/Waylanda i Windows.
 - [ ] Po zaakceptowaniu wyników przygotować numer, notatki, sumy kontrolne i podpisy artefaktów; dopiero wtedy utworzyć tag i publikować.
+
+- [ ] Przed przywróceniem uploadu paczki Windows: uruchomić `scripts/check_windows_bundle.py` na rzeczywistej paczce i uzyskać zatwierdzenie audytu licencji.

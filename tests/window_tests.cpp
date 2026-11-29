@@ -12,6 +12,7 @@
 #include <QClipboard>
 #include <QScrollBar>
 #include <QScrollArea>
+#include <QScreen>
 #include "window.h"
 #include "autostart.h"
 #include <QFile>
@@ -33,6 +34,7 @@ private slots:
  void settingsRoundTrip(){ { Window w; w.mode=clockcore::Mode::Hexadecimal;w.seconds=false;w.showDate=true;w.zone="UTC";w.themeName="crt";w.color="#123456";w.save(); } {Window w;QCOMPARE(w.mode,clockcore::Mode::Hexadecimal);QVERIFY(!w.seconds);QVERIFY(w.showDate);QCOMPARE(w.zone,"UTC");QCOMPARE(w.themeName,"crt");QCOMPARE(w.color,"#123456");} }
  void missingSettings(){Window w;QCOMPARE(w.mode,clockcore::Mode::Binary);QVERIFY(w.seconds);QVERIFY(!w.showDate);QCOMPARE(w.zone,"Europe/Warsaw");QCOMPARE(w.themeName,"win7");QVERIFY(w.color.isEmpty());}
  void lapsScrollable(){Window w;w.show();w.resize(480,220);w.selectView(1);for(int i=0;i<100;i++)w.lapTimes.append(i*1000);w.refresh();QApplication::processEvents();auto *scroll=w.findChild<QScrollArea*>();QVERIFY(scroll);QVERIFY(scroll->verticalScrollBar()->maximum()>0);QVERIFY(w.minimumSizeHint().height()<500);}
+ void geometryBottomOnly(){const QRect area=QGuiApplication::primaryScreen()->availableGeometry();QSettings s;const QPoint saved(area.left()+100,area.top()-180);s.setValue("desktop/size",QSize(480,220));s.setValue("desktop/position",saved);s.sync();Window w;QVERIFY(w.pos()!=saved);QVERIFY(w.pos().y()>=area.top());}
  void geometryOffscreen(){QSettings s;s.setValue("desktop/position",QPoint(1000000,1000000));s.sync();Window w;QVERIFY(w.pos()!=QPoint(1000000,1000000));}
  void multipleLaps(){Window w; w.selectView(1); w.stopwatch.start(w.monotonic.elapsed()-90000000); QPushButton *lap=nullptr; for(auto *b:w.findChildren<QPushButton*>())if(b->text()=="Okrążenie")lap=b; QVERIFY(lap); lap->click();lap->click();lap->click(); QCOMPARE(w.lapTimes.size(),3); QVERIFY(w.lapTimes[0]>=w.lapTimes[1]); QVERIFY(w.lapTimes[2]>=90000000); QVERIFY(w.laps->text().contains("#3")); }
  void invalidSettings(){QSettings s;s.setValue("mode","nonsense");s.setValue("seconds","not-a-bool");s.setValue("date","not-a-bool");s.setValue("zone","bad/zone");s.setValue("theme","unknown");s.setValue("color","invalid");s.sync();Window w;QCOMPARE(w.mode,clockcore::Mode::Binary);QVERIFY(w.seconds);QVERIFY(!w.showDate);QCOMPARE(w.zone,"Europe/Warsaw");QCOMPARE(w.themeName,"win7");QVERIFY(w.color.isEmpty());}
