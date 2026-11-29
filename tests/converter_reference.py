@@ -18,11 +18,12 @@ for n in numbers:
 requests += [(1, '9'*256, representations(int('9'*256))), (0, '1'*256, representations(int('1'*256, 2))), (2, 'F'*256, representations(int('F'*256, 16))), (3, '7'*256, representations(int('7'*256, 8))), (4, '1001'*64, representations(int('9'*64)))]
 invalid = [(0, ''),(0,'2'),(1,'-1'),(1,'1.0'),(2,'0xFF'),(3,'8'),(4,'1010'),(4,'1111'),(4,'000'),(4,'001x'),(1,'1'*257),(5,'1')]
 requests.extend((b,s,None) for b,s in invalid)
-proc=subprocess.Popen([sys.argv[1]],stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True)
+proc=subprocess.Popen([sys.argv[1]],stdin=subprocess.PIPE,stdout=subprocess.PIPE)
 input_data=''.join(json.dumps({'base':b,'value':v})+'\n' for b,v,_ in requests)
-stdout,_=proc.communicate(input_data)
+stdout,_=proc.communicate(input_data.encode("utf-8"))
 assert proc.returncode == 0
-responses=stdout.splitlines()
+assert stdout.endswith(b"\n")
+responses=stdout[:-1].split(b"\n")
 assert len(responses)==len(requests),(len(responses),len(requests))
 checks=0
 for (base,value,expected),raw in zip(requests,responses):
