@@ -26,3 +26,7 @@ Dodano podstawowy zasobnik, opcję minimalizowania, warunkowe always-on-top, geo
 ## 1.0.0-rc.1 — przygotowanie
 
 Poprawki po audycie RC zakończono i scalono w PR #1. Przed publikacją pozostają suma pakietu, audyt licencji zależności oraz ręczne testy Windows, Waylanda, alarmu i uśpienia. Dystrybucja paczki Windows pozostaje zablokowana. Szczegóły w RELEASE_CHECKLIST.md.
+
+## v1.1.0 — Terminal Edition (plan)
+
+Projekt odrębnej edycji terminalowej; implementacja nie została rozpoczęta.

@@ -20,6 +20,20 @@ jobs:
       - run: cmake -S . -B build
       - run: cmake --build build --config Release
       - run: ctest --test-dir build -C Release --output-on-failure
+      - name: Diagnose Qt window tests
+        if: always()
+        shell: pwsh
+        env:
+          QT_QPA_PLATFORM: offscreen
+          QT_QPA_PLATFORMTHEME: ''
+          QT_QPA_PLATFORMTHEME_QT6: ''
+        run: |
+          if (Test-Path build/Release/window_tests.exe) {
+            & build/Release/window_tests.exe -o window-tests-report.txt,txt
+            $testExit = $LASTEXITCODE
+            Write-Host "Qt Test process exit code: $testExit"
+            if (Test-Path window-tests-report.txt) { Get-Content window-tests-report.txt }
+          }
       - shell: pwsh
         run: |
           New-Item -ItemType Directory -Force package | Out-Null

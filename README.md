@@ -23,7 +23,7 @@ Instalacja do katalogu użytkownika: `cmake --install build --prefix "$HOME/.loc
 
 ## Używanie
 
-Menu przycisku lub prawy przycisk myszy udostępniają ustawienia i narzędzia. Skróty 1–4 przełączają widoki, F włącza tryb skupienia, Escape z niego wychodzi. Autostart bieżącego użytkownika i minimalizowanie do zasobnika są opcjonalne. Reset ustawień zegara przywraca format, motyw, kolor, strefę, datę i sekundy; nie zmienia autostartu ani ustawień pulpitu i geometrii. Pełnoekranowy zegar nie jest systemowym wygaszaczem ani blokadą ekranu.
+Klasyczny pasek menu oraz menu pod prawym przyciskiem myszy udostępniają ustawienia i narzędzia. Domyślnie zegar używa aktualnej strefy systemowej; wcześniej zapisane strefy pozostają bez zmian. Skróty 1–4 przełączają widoki, F włącza tryb skupienia, Escape z niego wychodzi. Autostart bieżącego użytkownika i minimalizowanie do zasobnika są opcjonalne. Reset ustawień zegara przywraca format, motyw, kolor, strefę, datę i sekundy; nie zmienia autostartu ani ustawień pulpitu i geometrii. Pełnoekranowy zegar nie jest systemowym wygaszaczem ani blokadą ekranu.
 
 Na Waylandzie uruchom `QT_QPA_PLATFORM=wayland ./build/aeroclock`. Kompozytor steruje pozycją i warstwą okna, więc aplikacja nie wymusza pozycji ani always-on-top. Zasobnik wymaga hosta pulpitu; gdy nie jest dostępny, opcja minimalizowania do zasobnika jest wyłączona. Jeśli host zniknie po ukryciu okna, aplikacja próbuje je przywrócić.
 
