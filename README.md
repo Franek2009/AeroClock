@@ -36,3 +36,5 @@ Stoper i minutnik korzystają z zegara monotonicznego Qt, a nie zegara ścienneg
 ## Status wydania
 
 Własny kod i zasoby projektu są udostępnione na licencji [MIT](LICENSE). Qt oraz pozostałe zależności mają odrębne licencje — zobacz [informacje o dystrybucji](packaging/DISTRIBUTION.md). GitHub Actions przeszły na Linux i Windows; ręczny odbiór na rzeczywistym Windows i pozostałe testy platformowe pozostają otwarte. Przed publikacją przejdź [checklistę wydania](RELEASE_CHECKLIST.md) i [testy odbiorcze](ACCEPTANCE.md). Różnice wyglądu względem Web Edition są świadome; zrzuty porównawcze znajdują się w `screenshots/visual-b/`.
+
+Testy odbiorcze Windows opisuje [WINDOWS_ACCEPTANCE.md](WINDOWS_ACCEPTANCE.md); pozostają do wykonania. Pakiet Windows nie jest dopuszczony do dystrybucji przed weryfikacją rzeczywistych zależności oraz licencji. Terminal Edition v1.1.0 jest planowana; wybór FTXUI wymaga osobnej analizy.

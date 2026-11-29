@@ -11,3 +11,5 @@
 - [ ] Po zaakceptowaniu wyników przygotować numer, notatki, sumy kontrolne i podpisy artefaktów; dopiero wtedy utworzyć tag i publikować.
 
 - [ ] Przed przywróceniem uploadu paczki Windows: uruchomić `scripts/check_windows_bundle.py` na rzeczywistej paczce i uzyskać zatwierdzenie audytu licencji.
+- [ ] Wykonać ręczny odbiór według WINDOWS_ACCEPTANCE.md; nie traktować CI jako fizycznego testu Windows.
+- [ ] Potwierdzić komplet źródeł i warunków wszystkich rzeczywistych binariów Windows, ich wersje, hashe, konfiguracje i konieczne noty; ocenić usunięcie zbędnych pluginów bez regresji.

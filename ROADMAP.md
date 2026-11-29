@@ -30,3 +30,7 @@ Poprawki po audycie RC scalono w PR #1; pasek menu i systemową strefę domyśln
 ## v1.1.0 — Terminal Edition (plan)
 
 Projekt odrębnej edycji terminalowej; implementacja nie została rozpoczęta.
+
+## Dystrybucja RC — gałąź przygotowawcza
+
+Windows: sprawdzenie manifestu podłączone do katalogu pakowania; audyt rzeczywistych binariów, źródeł i licencji oraz zatwierdzenie pozostają otwarte. Linux: lokalny PKGBUILD jest weryfikowany bez publikacji w AUR. Terminal Edition v1.1.0 pozostaje planem; FTXUI wymaga odrębnej analizy zależności i licencji.
