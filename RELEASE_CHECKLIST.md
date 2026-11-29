@@ -1,5 +1,7 @@
 # Publikacja pierwszego wydania
 
+- [x] Poprawki po audycie RC zakończono i scalono w PR #1; zatwierdzony HEAD: `498572639d0fa0d785bf4b56fa26b34a8eb6832d`.
+
 - [x] Właściciel zatwierdził licencję MIT dla własnego kodu; dodano plik licencji.
 - [ ] Po utworzeniu tagu ustalić źródła i sumy SHA-256; dostosować PKGBUILD do podpisanego archiwum, przetestować makepkg w czystym środowisku.
 - [ ] Uruchomić i przejrzeć GitHub Actions po publikacji; zweryfikować Windows, `windeployqt`, DLL, pluginy platformowe i audio oraz uruchomienie na czystym komputerze.
