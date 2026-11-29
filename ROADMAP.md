@@ -30,3 +30,9 @@ Poprawki po audycie RC scalono w PR #1; pasek menu i systemową strefę domyśln
 ## v1.1.0 — Terminal Edition (plan)
 
 Projekt odrębnej edycji terminalowej; implementacja nie została rozpoczęta.
+
+## Dystrybucja RC — gałąź przygotowawcza
+
+Windows: sprawdzenie manifestu podłączone do katalogu pakowania; audyt rzeczywistych binariów, źródeł i licencji oraz zatwierdzenie pozostają otwarte. Linux: lokalny PKGBUILD jest weryfikowany bez publikacji w AUR. Terminal Edition v1.1.0 pozostaje planem; FTXUI wymaga odrębnej analizy zależności i licencji.
+
+Weryfikacja pakowania: aktualny lokalny PKGBUILD zbudowano bez `--nodeps` i przetestowano instalację/odinstalowanie w katalogu z kopią bazy pacmana; czysty chroot i GUI pozostają do sprawdzenia. Workflow porównuje warianty Windows wyłącznie gdy dostępna jest odpowiednia opcja narzędzia; audyt licencji i fizyczny test dźwięku pozostają otwarte.

@@ -14,3 +14,8 @@
 ## 0.7 — narzędzia i motywy
 
 - Zegar, strefy, stoper, minutnik, konwerter dużych liczb i sześć motywów Qt Widgets.
+
+### Przygotowanie pakietów RC
+
+- Dodano kontrolę rzeczywistego katalogu pakowania Windows, bez uploadu ani wydania binariów przed audytem.
+- Przygotowano checklistę ręcznego odbioru Windows; testy ręczne pozostają otwarte.
