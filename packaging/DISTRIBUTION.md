@@ -15,3 +15,7 @@ W lokalnej kompilacji Arch `ldd` wskazuje bezpośrednio m.in. Qt6 Widgets, Multi
 ## Zasoby
 
 Ikona SVG została narysowana na potrzeby projektu. Zrzuty przedstawiają własną aplikację i dostarczoną Web Edition; porównania zawierają wizualne inspiracje stylistyką Windows, bez dołączonych ikon systemowych ani zewnętrznych bitmap. Web Edition jest plikiem dostarczonym przez właściciela; zewnętrznych obrazów ani skryptów z sieci w niej nie wykryto. Qt, GitHub Actions i backendy multimedialne stanowią niezależne zależności, nie są objęte licencją MIT projektu.
+
+## Inwentaryzacja artefaktu CI Windows
+
+W przebiegu CI dla commita `c320d9b` archiwum zawierało `aeroclock.exe`, biblioteki `Qt6Core`, `Qt6Gui`, `Qt6Widgets`, `Qt6Network`, `Qt6Multimedia`, `Qt6Svg`, pluginy Qt (Windows platform, multimedia FFmpeg i Windows, formaty obrazów, SVG, TLS, style, sieć i dotyk), biblioteki FFmpeg `avcodec-61`, `avformat-61`, `avutil-59`, `swresample-5`, `swscale-8` oraz `D3Dcompiler_47` i `opengl32sw`. Są to nazwy rzeczywistych plików w artefakcie CI, nie pełna identyfikacja wersji, konfiguracji ani warunków ich redystrybucji. W archiwum nie znaleziono plików licencji ani notyfikacji. Przed wydaniem należy ustalić pochodzenie i wersje każdego składnika, konfigurację FFmpeg i OpenGL, zebrać właściwe teksty licencji i noty oraz zweryfikować zobowiązania licencyjne. Artefakt CI nie jest zatwierdzoną paczką wydawniczą.

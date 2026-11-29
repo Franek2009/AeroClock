@@ -1,6 +1,6 @@
 # AeroClock — 1.0.0-rc.1 w przygotowaniu
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![CI](https://github.com/Franek2009/AeroClock/actions/workflows/build.yml/badge.svg)](https://github.com/Franek2009/AeroClock/actions/workflows/build.yml)
 
 Repozytorium: https://github.com/Franek2009/AeroClock
 
