@@ -34,15 +34,28 @@ jobs:
             Write-Host "Qt Test process exit code: $testExit"
             if (Test-Path window-tests-report.txt) { Get-Content window-tests-report.txt }
           }
-      - shell: pwsh
+      - name: Compare Windows deployment variants without publishing
+        shell: pwsh
         run: |
-          New-Item -ItemType Directory -Force package | Out-Null
+          New-Item -ItemType Directory -Force package, package-no-ffmpeg | Out-Null
           Copy-Item build/Release/aeroclock.exe package/
+          Copy-Item build/Release/aeroclock.exe package-no-ffmpeg/
           windeployqt --release --no-translations package/aeroclock.exe
+          if ($LASTEXITCODE -ne 0) { throw "windeployqt baseline failed: $LASTEXITCODE" }
+          $helpText = (windeployqt --help 2>&1 | Out-String)
+          if ($LASTEXITCODE -ne 0) { throw "windeployqt --help failed: $LASTEXITCODE" }
+          if ($helpText -match '--no-ffmpeg') {
+            windeployqt --release --no-translations --no-ffmpeg package-no-ffmpeg/aeroclock.exe
+            if ($LASTEXITCODE -ne 0) { throw "windeployqt no-ffmpeg failed: $LASTEXITCODE" }
+            foreach ($dir in @('package', 'package-no-ffmpeg')) {
+              $files = Get-ChildItem $dir -Recurse -File
+              $total = ($files | Measure-Object Length -Sum).Sum
+              Write-Host "$dir total bytes: $total"
+              $files | ForEach-Object { $hash = (Get-FileHash $_.FullName -Algorithm SHA256).Hash; Write-Host "$($_.FullName) | $($_.VersionInfo.FileVersion) | $($_.Length) | $hash" }
+            }
+          } else { Write-Host "Installed windeployqt does not advertise --no-ffmpeg; comparison unavailable." }
           python scripts/check_windows_bundle.py package
-          if ($LASTEXITCODE -eq 0) {
-            Write-Host "Manifest complete; archive remains blocked pending license audit approval."
-          } else {
-            Write-Host "Bundle is not distributable: license manifest is incomplete."
-          }
-          exit 0
+          $licenseStatus = $LASTEXITCODE
+          if ($licenseStatus -eq 0) { Write-Host "Manifest complete; distribution still blocked pending audit approval." }
+          elseif ($licenseStatus -eq 1) { Write-Host "Expected license gate: distribution blocked." }
+          else { throw "License checker failed technically: $licenseStatus" }
