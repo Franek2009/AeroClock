@@ -23,7 +23,7 @@ Instalacja do katalogu użytkownika: `cmake --install build --prefix "$HOME/.loc
 
 ## Używanie
 
-Menu przycisku lub prawy przycisk myszy udostępniają ustawienia i narzędzia. Skróty 1–4 przełączają widoki, F włącza tryb skupienia, Escape z niego wychodzi. Autostart bieżącego użytkownika i minimalizowanie do zasobnika są opcjonalne. Pełnoekranowy zegar nie jest systemowym wygaszaczem ani blokadą ekranu.
+Menu przycisku lub prawy przycisk myszy udostępniają ustawienia i narzędzia. Skróty 1–4 przełączają widoki, F włącza tryb skupienia, Escape z niego wychodzi. Autostart bieżącego użytkownika i minimalizowanie do zasobnika są opcjonalne. Reset ustawień zegara przywraca format, motyw, kolor, strefę, datę i sekundy; nie zmienia autostartu ani ustawień pulpitu i geometrii. Pełnoekranowy zegar nie jest systemowym wygaszaczem ani blokadą ekranu.
 
 Na Waylandzie uruchom `QT_QPA_PLATFORM=wayland ./build/aeroclock`. Kompozytor steruje pozycją i warstwą okna, więc aplikacja nie wymusza pozycji ani always-on-top. Zasobnik wymaga hosta pulpitu; gdy nie jest dostępny, opcja minimalizowania do zasobnika jest wyłączona. Jeśli host zniknie po ukryciu okna, aplikacja próbuje je przywrócić.
 
@@ -35,4 +35,4 @@ Stoper i minutnik korzystają z zegara monotonicznego Qt, a nie zegara ścienneg
 
 ## Status wydania
 
-Własny kod i zasoby projektu są udostępnione na licencji [MIT](LICENSE). Qt oraz pozostałe zależności mają odrębne licencje — zobacz [informacje o dystrybucji](packaging/DISTRIBUTION.md). Weryfikacja Windows, GitHub Actions i ręczny odbiór platformowy pozostają otwarte. Przed publikacją przejdź [checklistę wydania](RELEASE_CHECKLIST.md) i [testy odbiorcze](ACCEPTANCE.md). Różnice wyglądu względem Web Edition są świadome; zrzuty porównawcze znajdują się w `screenshots/visual-b/`.
+Własny kod i zasoby projektu są udostępnione na licencji [MIT](LICENSE). Qt oraz pozostałe zależności mają odrębne licencje — zobacz [informacje o dystrybucji](packaging/DISTRIBUTION.md). GitHub Actions przeszły na Linux i Windows; ręczny odbiór na rzeczywistym Windows i pozostałe testy platformowe pozostają otwarte. Przed publikacją przejdź [checklistę wydania](RELEASE_CHECKLIST.md) i [testy odbiorcze](ACCEPTANCE.md). Różnice wyglądu względem Web Edition są świadome; zrzuty porównawcze znajdują się w `screenshots/visual-b/`.
