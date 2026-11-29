@@ -2,8 +2,10 @@
 
 ## 1.0.0-rc.1 — przygotowanie
 
+- Dodano klasyczny pasek menu i strefę systemową jako domyślną; istniejące zapisane strefy pozostają zachowane (PR #2).
+
 - Weryfikacja odzyskania okna po utracie zasobnika, izolowane testy autostartu i uruchamiania ze ścieżki ze spacjami.
-- Przygotowanie instalacji, dokumentacji i listy czynności wydawniczych. Testy Windows i opublikowanego CI oczekują na wykonanie.
+- Przygotowanie instalacji, dokumentacji i listy czynności wydawniczych. Testy CI na Linux i Windows przeszły; ręczny odbiór platformowy pozostaje otwarty.
 
 ## 0.8–0.9 — integracja i pakowanie
 

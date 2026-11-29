@@ -1,5 +1,6 @@
 # Publikacja pierwszego wydania
 
+- [x] Scalono PR #2 z klasycznym menu i domyślną strefą systemową; zatwierdzony HEAD `7ef7fd50c62678b3c16a9b93a206f5e68515b70e`.
 - [x] Poprawki po audycie RC zakończono i scalono w PR #1; zatwierdzony HEAD: `498572639d0fa0d785bf4b56fa26b34a8eb6832d`.
 
 - [x] Właściciel zatwierdził licencję MIT dla własnego kodu; dodano plik licencji.
