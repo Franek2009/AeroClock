@@ -4,7 +4,7 @@ Lokalny test instalacji: `cmake --install build --prefix "$PWD/build/install-tes
 
 `PKGBUILD` buduje bieżące lokalne drzewo źródeł i nie zawiera fikcyjnego URL ani sumy. Nie jest recepturą do AUR: przed wydaniem wymagane są wersjonowane archiwum i zweryfikowana suma źródeł. Repozytorium: https://github.com/Franek2009/AeroClock.
 
-Windows: zbudować Release, uruchomić `windeployqt --release --no-translations` na exe i spakować wynik. Workflow pokazuje ten proces; nie był uruchomiony ani zweryfikowany na Windows. Artefakt nie jest jeszcze kompletnym pakietem wydawniczym.
+Windows: zbudować Release, uruchomić `windeployqt --release --no-translations` na exe i spakować wynik. Workflow skompilował i przetestował aplikację oraz utworzył archiwum na runnerze Windows; uruchomienie na fizycznym Windows pozostaje niezweryfikowane. Artefakt nie jest jeszcze kompletnym pakietem wydawniczym.
 
 ## Licencje i zależności
 
@@ -19,3 +19,7 @@ Ikona SVG została narysowana na potrzeby projektu. Zrzuty przedstawiają własn
 ## Inwentaryzacja artefaktu CI Windows
 
 W przebiegu CI dla commita `c320d9b` archiwum zawierało `aeroclock.exe`, biblioteki `Qt6Core`, `Qt6Gui`, `Qt6Widgets`, `Qt6Network`, `Qt6Multimedia`, `Qt6Svg`, pluginy Qt (Windows platform, multimedia FFmpeg i Windows, formaty obrazów, SVG, TLS, style, sieć i dotyk), biblioteki FFmpeg `avcodec-61`, `avformat-61`, `avutil-59`, `swresample-5`, `swscale-8` oraz `D3Dcompiler_47` i `opengl32sw`. Są to nazwy rzeczywistych plików w artefakcie CI, nie pełna identyfikacja wersji, konfiguracji ani warunków ich redystrybucji. W archiwum nie znaleziono plików licencji ani notyfikacji. Przed wydaniem należy ustalić pochodzenie i wersje każdego składnika, konfigurację FFmpeg i OpenGL, zebrać właściwe teksty licencji i noty oraz zweryfikować zobowiązania licencyjne. Artefakt CI nie jest zatwierdzoną paczką wydawniczą.
+
+### Blokada audytu Windows
+
+Workflow nie udostępnia obecnie archiwum jako artefaktu. Automatyczna kontrola `python scripts/check_windows_bundle.py <katalog>` wymaga rekordu dla każdej DLL i EXE, w tym wersji, pochodzenia, konfiguracji, licencji, źródeł, tekstu licencji oraz SHA-256. Kontrola sprawdza kompletność i zgodność plików, nie rozstrzyga zgodności prawnej. Aktualny pakiet nie ma takiego manifestu ani wymaganych tekstów i nie przejdzie kontroli. Wersje i konfiguracje Qt, FFmpeg i pozostałych bibliotek muszą zostać ustalone na podstawie rzeczywistego zestawu Windows; nie są jeszcze zweryfikowane. Nie publikować pakietu ani oznaczać audytu licencji jako zakończonego.
